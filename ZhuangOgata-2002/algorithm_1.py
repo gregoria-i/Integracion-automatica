@@ -11,7 +11,7 @@ import pandas as pd
 from scipy.optimize import minimize
 
 class ETAS_Declustering:
-    def __init__(self, archivo, M0=4.3, epsilon=1e-3, max_iter=10):  # change M0=4.3
+    def __init__(self, archivo, M0=4.3, epsilon=1e-3, max_iter=20):  # change M0=4.3
         self.archivo = archivo
         self.M0 = M0
         self.epsilon = epsilon  
@@ -132,7 +132,7 @@ class ETAS_Declustering:
         self.n_p is involved in the calculation of dj, but I set de degree value as the article
         self.d and self.bandwidth_d are different variables
         """
-        self.n_p = 20  # at least np other earthquakes
+        self.n_p = 50  # at least np other earthquakes
         # given a suitable integer np, find the smallest disk centered at the location of the jth event that includes at least np other earthquakes and with a radius larger than some small value, and let its radius be dj
         self.bandwidth_d = np.zeros(self.N)  # I must adjust dj
 
@@ -160,9 +160,9 @@ class ETAS_Declustering:
 
         bounds = [ 
             (1-10**(-10), 1000),  # v 
-            (0.01, 10),  # A 
+            (0.01, 1),  # A 
             (0 + 10**(-3), 10**5),  # c
-            (0.05, 1.5),  # alpha
+            (0.8, 1.5),  # alpha
             (1+10**(-10), 10),  # p
             (0 + 10 **(-3), 10**(-1))  # d
         ]
@@ -170,7 +170,7 @@ class ETAS_Declustering:
         def neg(x0):
             return -self.log_likelihood(x0)
 
-        result = minimize(neg, x0, method="Nelder-Mead", bounds=bounds, options={"maxiter":self.max_iter, "fatol":1e-2})
+        result = minimize(neg, x0, method="Nelder-Mead", bounds=bounds, options={"maxiter":100, "fatol":1e-2})
 
         self.v = result.x[0]
         self.A = result.x[1]
