@@ -6,7 +6,7 @@
 AutoSTPP_reconstruccion
 |
 |-configs
-|   |- autoint_stpp.yaml  # Define semilla, entrenamiento, registro, modelo y datos
+|   |- autoint_stpp_eartquakes.yaml  # Define semilla, entrenamiento, registro, modelo y datos
 |
 |-data
 |   |-spatiotemporal
