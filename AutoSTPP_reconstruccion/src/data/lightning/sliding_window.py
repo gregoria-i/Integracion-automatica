@@ -3,7 +3,7 @@ import numpy as np
 import pytorch_lightning as pl
 from torch.utils.data import DataLoader
 from data.data import SlidingWindowWrapper
-from download_data import download
+from AutoSTPP_reconstruccion.src.download_data import download
 from loguru import logger
 
 

@@ -24,8 +24,11 @@ AutoSTPP_reconstruccion
 |   |   |-run_stpp.py  # Carga modelo entrenado o entrena modelo
 |   |
 |   |-models
-|   |    |-lightning
+|   |   |-lightning
 |   |        |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de p.p. espaciotemporales.
+|   |
+|   |-visualization
+|   |   |-plotter.py  # 
 |   |
 |   |-download_data.py  # Descargar los datos del artículo
 |   |-utils.py  # Amplía el límite de archivos abiertos y busca el último checkpoint
