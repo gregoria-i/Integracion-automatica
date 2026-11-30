@@ -14,6 +14,11 @@ data
 |   |   |-data.py  # Prepara secuencias temporales y espaciotemporales para entrenar modelos.
 |   |   
 |   |-experiment
-|   |    |-run_stpp.py  # Carga modelo entrenado o entrena modelo
+|       |-run_stpp.py  # Carga modelo entrenado o entrena modelo
 |
+|   |-models
+|   |   |-lightning
+|   |   |   |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de procesos puntuales espaciotemporales.
+|
+|-download.py  # Descargar los datos del artículo
 |-Makefile  # Se crean comandos
