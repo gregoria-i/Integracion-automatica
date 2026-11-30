@@ -14,6 +14,7 @@ data
 |   |   |-data.py  # Prepara secuencias temporales y espaciotemporales para entrenar modelos.
 |   |   
 |   |-experiment
+|       |-cli.py  # Configura para entrenar usando la GPU, lo modifiqué para ajuste automático       
 |       |-run_stpp.py  # Carga modelo entrenado o entrena modelo
 |
 |   |-models

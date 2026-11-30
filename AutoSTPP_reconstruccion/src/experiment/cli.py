@@ -1,0 +1,19 @@
+from pytorch_lightning.cli import LightningCLI
+from lightning_fabric.accelerators import find_usable_cuda_devices
+from loguru import logger
+
+
+class MyLightningCLI(LightningCLI):
+    def add_arguments_to_parser(self, parser):
+        #device = [3]
+        # find_usable_cuda_devices(1)
+        parser.set_defaults(
+            # {
+            #     "trainer.accelerator": "cuda", 
+            #     "trainer.devices": device
+            # }
+            {
+                "trainer.accelerator": "auto", 
+                "trainer.devices": "auto"
+            }
+        )
