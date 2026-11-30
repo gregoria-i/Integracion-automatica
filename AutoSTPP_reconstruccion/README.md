@@ -24,9 +24,13 @@ AutoSTPP_reconstruccion
 |   |   |-cli.py  # Configura para entrenar usando la GPU, lo modifiqué para ajuste automático       
 |   |   |-run_stpp.py  # Carga modelo entrenado o entrena modelo
 |   |
+|   |-integration
+|   |   |-autoint.py  # Construye redes integrables (una es prodnet) y calcula intensidades mediante derivadas
+|   |   
 |   |-models
 |   |   |-lightning
-|   |        |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de p.p. espaciotemporales.
+|   |       |-autoint_stpp.py  # AutoSTPP: Modela y aprende la intensidad de p.p. espaciotemporales
+|   |       |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de p.p. espaciotemporales.
 |   |
 |   |-visualization
 |   |   |-plotter.py  # Visualiza intensidades y trayectorias espaciotemporales en 2D y 3D.
