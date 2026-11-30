@@ -2,6 +2,7 @@
 
 ## Estructura
 
+```text 
 AutoSTPP_reconstruccion
 |
 |-configs
@@ -30,3 +31,4 @@ AutoSTPP_reconstruccion
 |
 |-download.py  # Descargar los datos del artículo
 |-Makefile  # Se crean comandos
+```
