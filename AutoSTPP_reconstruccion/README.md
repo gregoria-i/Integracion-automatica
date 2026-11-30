@@ -18,6 +18,7 @@ AutoSTPP_reconstruccion
 |   |   |   |-sliding_window.py  # Descarga,valida y separa datos t/t/v
 |   |   |       
 |   |   |-data.py  # Prepara secuencias temporales y espaciotemporales para entrenar modelos.
+|   |   |-synthetic.py  # Genera, prepara y analiza datos sintéticos de p.p. espaciotemporales.
 |   |   
 |   |-experiment
 |   |   |-cli.py  # Configura para entrenar usando la GPU, lo modifiqué para ajuste automático       
