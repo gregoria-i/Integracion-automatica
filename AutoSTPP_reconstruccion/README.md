@@ -27,8 +27,8 @@ AutoSTPP_reconstruccion
 |   |    |-lightning
 |   |        |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de p.p. espaciotemporales.
 |   |
+|   |-download_data.py  # Descargar los datos del artículo
 |   |-utils.py  # Amplía el límite de archivos abiertos y busca el último checkpoint
 |
-|-download.py  # Descargar los datos del artículo
 |-Makefile  # Se crean comandos
 ```

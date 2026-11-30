@@ -6,6 +6,8 @@ from models.lightning.stpp import BaseSTPointProcess
 from cli import MyLightningCLI
 from utils import find_ckpt_path, increase_u_limit
 
+#C:\Users\itzel\Documents\Integracion automatica\AutoSTPP\src\utils.py
+
 
 def cli_main(args: ArgsType = None):
     torch.set_float32_matmul_precision('medium')

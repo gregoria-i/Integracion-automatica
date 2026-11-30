@@ -1,5 +1,5 @@
 # .PHONY: delete_aim_run clean data lint requirements yaml test help
-# .PHONY: run_cuboid run_stpp
+.PHONY: run_cuboid run_stpp
 # .PHONY: upload_results download_results clean_results view_local_results
 # 
 # #################################################################################
@@ -18,7 +18,7 @@
 # MODEL_PATH = "s3://${BUCKET_NAME}/models/"
 # CONFIG_PREFIX = autoint-configs
 # 
-# export PYTHONPATH = src
+export PYTHONPATH = src
 # 
 # ifeq (,$(shell which conda))
 # HAS_CONDA=False
