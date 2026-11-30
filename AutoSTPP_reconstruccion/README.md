@@ -28,7 +28,7 @@ AutoSTPP_reconstruccion
 |   |        |-stpp.py  # (BASE) Entrena, evalúa y visualiza modelos de p.p. espaciotemporales.
 |   |
 |   |-visualization
-|   |   |-plotter.py  # 
+|   |   |-plotter.py  # Visualiza intensidades y trayectorias espaciotemporales en 2D y 3D.
 |   |
 |   |-download_data.py  # Descargar los datos del artículo
 |   |-utils.py  # Amplía el límite de archivos abiertos y busca el último checkpoint
