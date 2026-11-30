@@ -4,7 +4,7 @@ trainer:
     max_epochs: 50
     # fast_dev_run: True
     accelerator: 'cpu'
-    devices: [0]
+    devices: 1
     logger:
         class_path: aim.pytorch_lightning.AimLogger
         init_args:
