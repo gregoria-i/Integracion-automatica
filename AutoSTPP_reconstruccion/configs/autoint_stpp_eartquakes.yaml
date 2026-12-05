@@ -3,7 +3,7 @@ trainer:
     precision: 32
     max_epochs: 50
     # fast_dev_run: True
-    accelerator: 'cpu'
+    accelerator: 'gpu'
     devices: 1
     logger:
         class_path: aim.pytorch_lightning.AimLogger

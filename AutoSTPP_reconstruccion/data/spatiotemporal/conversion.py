@@ -1,0 +1,52 @@
+import numpy as np
+
+print("banales.npy ----------------------------------------------------------------------------")
+# Estos son los archivos que tengo para probar
+file = "banales.npy"
+arr = np.load(file)
+
+print(arr[0:10])
+print("Tipo de arreglo:", type(arr))
+print("Forma:", arr.shape)  
+print("Dimensiones:", arr.ndim)  
+print("Tamaño:", arr.size) 
+print("Tipo de datos:", arr.dtype)  
+print("Tamaño de cada item:", arr.itemsize)
+
+# for i in range(arr.shape[1]):
+#     print(min(arr[i]))  # <0
+
+
+print("\n earthquakes.npz ----------------------------------------------------------------------")
+# Estos archivos son los que recibe la red
+file2 = "earthquakes_jp.npz"
+arr2 = np.load(file2, allow_pickle=True)
+
+print("Tipo de arreglo:", type(arr2))
+# print("Forma: ", arr2.shape)  # arr2 does not have this attribute shape
+# print("Dimensiones:", arr2.ndim)  # arr2 does not have this attribute ndim  
+# print("Tamaño:", arr2.size)  # arr2 does not have this attribute size
+# print("Tipo de datos:", arr2.dtype)  # arr2 does not have this attribute dtype
+# print("Tamaño de cada item:", arr2.itemsize)  # arr2 does not have this attribute itemsize
+print("Tamaño de la partición: ", len(arr2.files))
+print("Partición: ", arr2.files)
+
+for i in range(len(arr2.files)):
+    part = arr2.files[i]
+    print("     Nombre de la parte: ", part, "----------------")
+    #print(arr2[part][0:10])
+    print("     Tipo de arreglo (parte): ", type(arr2[part]))
+    print("     Forma:", arr2[part].shape)  
+    print("     Dimensiones:", arr2[part].ndim)  
+    print("     Tamaño:", arr2[part].size) 
+    print("     Tipo de datos:", arr2[part].dtype)  
+    print("     Tamaño de cada item:", arr2[part].itemsize)
+
+    # Elementos de arr2[part][0]
+    print("         ",arr2[part][49][:])
+    print("         Tipo de arreglo (parte): ", type(arr2[part][49][:]))
+    print("         Forma:", arr2[part][49][:].shape)  
+    print("         Dimensiones:", arr2[part][49][:].ndim)  
+    print("         Tamaño:", arr2[part][49][:].size)  # (43,3)
+    print("         Tipo de datos:", arr2[part][49][:].dtype)  
+    print("         Tamaño de cada item:", arr2[part][49][:].itemsize)
