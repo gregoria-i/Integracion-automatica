@@ -4,40 +4,95 @@ prueba.py
 @date: Diciembre 2026
 @author: Andrea Gregorio
 
-Este script solo es para confirmar que la red lea el formato npz con la estructura que se construye aquí
+Este script es para generar la estructura de los archivos NPZ y confirmar sus dimensiones
 """
 
 import numpy as np
+import random
 
-train = [
-    [[1.0,1.0,1.0],[2.0,2.0,2.0],[3.0,3.0,3.0],[4.0,4.0,4.0]],
-    [[1.3,1.3,1.3],[2.3,2.3,2.3],[3.3,3.3,3.3],[4.3,4.3,4.3]],
-    [[1.6,1.6,1.6],[2.6,2.6,2.6],[3.6,3.6,3.6],[4.6,4.6,4.6]]
-    ]
+def generar_datos_aleatorios(n):
+    # juntar n de los ndarray de segundo nivel
+    temp0 = []
 
-test = [
-    [[1.2,1.2,1.2],[2.2,2.2,2.2],[3.2,3.2,3.2],[4.2,4.2,4.2]],
-    [[1.5,1.5,1.5],[2.5,2.5,2.5],[3.5,3.5,3.5],[4.5,4.5,4.5]],
-    [[1.8,1.8,1.8],[2.8,2.8,2.8],[3.8,3.8,3.8],[4.8,4.8,4.8]]
-    ]
+    for j in range(n):  # n arreglos cada uno de tamaño m
+        # juntar m (aleatorio) de los ndarray de primer nivel
+        m = random.randint(1,50)
+        temp = []
+    
+        for k in range(m):
+            # generar tres números aleatorios entre 0 y 1
+            numeros = np.array([random.random() for i in range(3)])
+            temp.append(numeros)
 
-val = [
-    [[1.4,1.4,1.4],[2.4,2.4,2.4],[3.4,3.4,3.4],[4.4,4.4,4.4]],
-    [[1.7,1.7,1.7],[2.7,2.7,2.7],[3.7,3.7,3.7],[4.7,4.7,4.7]],
-    [[2.0,2.0,2.0],[3.0,3.0,3.0],[4.0,4.0,4.0],[5.0,5.0,5.0]]
-    ]
+        temp0.append(np.array(temp))
 
 
-def convertir_formato(secuencias):
-    resultado = np.empty(len(secuencias), dtype=object)
+    # Formar el nivel 3 como array de matrices, pero con tipo object
+    numeros_3 = np.empty(n, dtype=object)
+    for i in range(n):
+        numeros_3[i] = temp0[i]
 
-    for i, secuencia in enumerate(secuencias):
-        resultado[i] = np.array(secuencia, dtype=float)
+    return numeros_3
 
-    return resultado
+def analizar_estructura(archivo):
+    """
+    Para analizar el archivo del repositorio Bañales-2025 se utilizan las líneas de este comentaroo
+    # print("banales.npy ----------------------------------------------------------------------------")
+    # # Estos son los archivos que tengo para probar
+    # file = "banales.npy"
+    # arr = np.load(file)
+    # 
+    # print(arr[0:10])
+    # print("Tipo de arreglo:", type(arr))
+    # print("Forma:", arr.shape)  
+    # print("Dimensiones:", arr.ndim)  
+    # print("Tamaño:", arr.size) 
+    # print("Tipo de datos:", arr.dtype)  
+    # print("Tamaño de cada item:", arr.itemsize)
+    # 
+    # # for i in range(arr.shape[1]):
+    # #     print(min(arr[i]))  # <0
+    """
 
-train = convertir_formato(train)
-test = convertir_formato(test)
-val = convertir_formato(val)
+    print(f"\n {archivo} ----------------------------------------------------------------------")
+    arr2 = np.load(archivo, allow_pickle=True)
+
+    print("Tipo de arreglo:", type(arr2))
+    # print("Forma: ", arr2.shape)  # arr2 does not have this attribute shape
+    # print("Dimensiones:", arr2.ndim)  # arr2 does not have this attribute ndim  
+    # print("Tamaño:", arr2.size)  # arr2 does not have this attribute size
+    # print("Tipo de datos:", arr2.dtype)  # arr2 does not have this attribute dtype
+    # print("Tamaño de cada item:", arr2.itemsize)  # arr2 does not have this attribute itemsize
+    print("Tamaño de la partición: ", len(arr2.files))
+    print("Partición: ", arr2.files)
+
+    for i in range(len(arr2.files)):
+        part = arr2.files[i]
+        print("     Nombre de la parte: ", part, "----------------")
+        #print(arr2[part][0:10])
+        print("     Tipo de arreglo (parte): ", type(arr2[part]))
+        print("     Forma:", arr2[part].shape)  
+        print("     Dimensiones:", arr2[part].ndim)  
+        print("     Tamaño:", arr2[part].size) 
+        print("     Tipo de datos:", arr2[part].dtype)  
+        print("     Tamaño de cada item:", arr2[part].itemsize)
+
+        # Elementos de arr2[part][0]
+        r = 0
+        print("         ",arr2[part][r][:])
+        print("         Tipo de arreglo (parte): ", type(arr2[part][r][:]))
+        print("         Forma:", arr2[part][r][:].shape)  
+        print("         Dimensiones:", arr2[part][r][:].ndim)  
+        print("         Tamaño:", arr2[part][r][:].size)  # (f(r),3)
+        print("         Tipo de datos:", arr2[part][r][:].dtype)  
+        print("         Tamaño de cada item:", arr2[part][r][:].itemsize)
+
+
+train = generar_datos_aleatorios(950)
+test = generar_datos_aleatorios(50)
+val = generar_datos_aleatorios(50)
 
 np.savez('prueba_formato.npz', train=train, test=test, val=val)
+
+# analizar_estructura('earthquakes_jp.npz')
+# analizar_estructura('prueba_formato.npz')
