@@ -21,17 +21,23 @@ def generar_datos_aleatorios(n):
     
         for k in range(m):
             # generar tres números aleatorios entre 0 y 1
-            numeros = np.array([random.random() for i in range(3)])
+            tiempo = random.random()
+            longitud = random.uniform(125,145)
+            latitud = random.uniform(25, 45)
+            numeros = np.array([tiempo, longitud, latitud])
             temp.append(numeros)
 
         temp0.append(np.array(temp))
+    temp0_ordenada = []
 
-
+    for matriz in temp0:
+        matriz_ordenada = matriz[np.argsort(matriz[:, 0])]
+        temp0_ordenada.append(matriz_ordenada)    
+    
     # Formar el nivel 3 como array de matrices, pero con tipo object
     numeros_3 = np.empty(n, dtype=object)
     for i in range(n):
-        numeros_3[i] = temp0[i]
-
+        numeros_3[i] = temp0_ordenada[i]
     return numeros_3
 
 def analizar_estructura(archivo):
@@ -94,5 +100,5 @@ val = generar_datos_aleatorios(50)
 
 np.savez('prueba_formato.npz', train=train, test=test, val=val)
 
-# analizar_estructura('earthquakes_jp.npz')
-# analizar_estructura('prueba_formato.npz')
+analizar_estructura('earthquakes_jp.npz')
+analizar_estructura('prueba_formato.npz')
