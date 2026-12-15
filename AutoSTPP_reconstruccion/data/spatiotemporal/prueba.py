@@ -55,9 +55,6 @@ def analizar_estructura(archivo):
     # print("Tamaño:", arr.size) 
     # print("Tipo de datos:", arr.dtype)  
     # print("Tamaño de cada item:", arr.itemsize)
-    # 
-    # # for i in range(arr.shape[1]):
-    # #     print(min(arr[i]))  # <0
     """
 
     print(f"\n {archivo} ----------------------------------------------------------------------")
@@ -93,12 +90,51 @@ def analizar_estructura(archivo):
         print("         Tipo de datos:", arr2[part][r][:].dtype)  
         print("         Tamaño de cada item:", arr2[part][r][:].itemsize)
 
+def conversion_ordenada(archivo):
+    datos = np.load(archivo)
+    datos = datos[:, [2, 0, 1]]  # para colocar primero el tiempo
+    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos
 
-train = generar_datos_aleatorios(950)
-test = generar_datos_aleatorios(50)
-val = generar_datos_aleatorios(50)
+    # para hacer la partición en train, test, val
+    n = len(datos)
+    n_test = int(n * 0.05)
+    n_val = int(n * 0.05)
+    n_train = n - n_test - n_val
 
-np.savez('prueba_formato.npz', train=train, test=test, val=val)
+    # Particionamos ordenados
+    datos_train = datos[:n_train]
+    datos_val = datos[n_train:n_train + n_val]
+    datos_test = datos[n_train + n_val:]
 
-analizar_estructura('earthquakes_jp.npz')
-analizar_estructura('Muestra.npz')
+    # Crear los arreglos de tipo object cada uno con su matriz
+    train = np.empty(1, dtype=object)
+    train[0] = datos_train
+
+    test = np.empty(1, dtype=object)
+    test[0] = datos_test
+
+    val = np.empty(1, dtype=object)
+    val[0] = datos_val
+
+    np.savez(f"{archivo.split('.')[0]}_convertida.npz", train=train, test=test, val=val)
+
+
+if __name__ == '__main__':
+    """
+    # Para generar una muestra de puntos aleatorios sin relación
+    # No funciona, no pasa a través de la red
+    train = generar_datos_aleatorios(950)
+    test = generar_datos_aleatorios(50)
+    val = generar_datos_aleatorios(50)
+
+    np.savez('prueba_formato.npz', train=train, test=test, val=val)
+    """
+
+    """
+    # Para analizar la estructura de los archivos en esta carpeta
+    analizar_estructura('earthquakes_jp.npz')
+    analizar_estructura('Muestra.npz')
+    """
+
+    muestra = "Muestra.npy"
+    conversion_ordenada(muestra)
