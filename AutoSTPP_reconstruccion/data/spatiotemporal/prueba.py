@@ -124,26 +124,161 @@ def conversion_ordenada(archivo):
 
     np.savez(f"{archivo.split('.')[0]}_convertida.npz", train=train, test=test, val=val)
 
-def visualizar_muestra(archivo):
+def conversión_con_aleatoriedad_indices(archivo, semilla):
+    random.seed(semilla)
+    datos = np.load(archivo)
+    datos = datos[:, [2, 0, 1]]  # para colocar primero el tiempo
+    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos
+
+    # para hacer la partición en train, test, val
+    n = len(datos)
+    n_test = int(n * 0.05)
+    n_val = int(n * 0.05)
+
+    indices = list(range(n))
+    idx_test = random.sample(indices, n_test)  # de dónde y cuántos
+
+    indices_reducidos = list(set(indices) - set(idx_test))
+    idx_val = random.sample(indices_reducidos, n_val)
+
+    idx_train = list(set(indices_reducidos) - set(idx_val))
+
+    # Particionamos con índices
+    datos_train = datos[idx_train]
+    datos_val = datos[idx_val]
+    datos_test = datos[idx_test]
+
+    # Orden a cada partición para que no haya diferencias negativas en la red
+    datos_train = datos_train[np.argsort(datos_train[:, 0])]
+    datos_val = datos_val[np.argsort(datos_val[:, 0])]
+    datos_test = datos_test[np.argsort(datos_test[:, 0])]
+
+    # Crear los arreglos de tipo object cada uno con su matriz
+    train = np.empty(1, dtype=object)
+    train[0] = datos_train
+
+    test = np.empty(1, dtype=object)
+    test[0] = datos_test
+
+    val = np.empty(1, dtype=object)
+    val[0] = datos_val
+
+    np.savez(f"{archivo.split('.')[0]}_convertida_aleatindices.npz", train=train, test=test, val=val)
+    
+def conversion_con_aleatoriedad_pedazos(archivo, semilla):
+    random.seed(semilla)
+    datos = np.load(archivo)
+    datos = datos[:, [2, 0, 1]]  # para colocar primero el tiempo
+    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos
+
+    # para hacer los pedazos (partición sobre el tiempo total)
+    t_min = np.min(datos[:, 0])
+    t_max = np.max(datos[:, 0])  # como estaba ordenado coincide con el último print(datos[-1, 0]) print(t_max)
+
+    num_pedazos = 5
+    limites = np.linspace(t_min, t_max, num_pedazos + 1)
+
+    pedazos = {}  # almacenará las listas de índices por pedazo
+    for i in range(num_pedazos):
+        pedazos[i] = []
+
+    for j in range(len(datos)):
+        tiempo = datos[j, 0]
+
+        for i in range(num_pedazos):
+            if limites[i] <= tiempo < limites[i+1]:  
+                pedazos[i].append(j)
+                break
+
+            elif tiempo == t_max:
+                pedazos[num_pedazos-1].append(j)
+                break
+
+    # Por cada pedazo # para hacer la partición en train, test, val
+    idx_train = []
+    idx_test = []
+    idx_val = []        
+
+    for i in range(num_pedazos):
+        n = len(pedazos[i])
+        n_test = int(n * 0.05)
+        n_val = int(n * 0.05)
+        n_train = n - n_test - n_val
+
+        indices = pedazos[i]
+        idx_pedazo_test = random.sample(indices, n_test)  # de dónde y cuántos
+    
+        indices_reducidos = list(set(indices) - set(idx_test))
+        idx_pedazo_val = random.sample(indices_reducidos, n_val)
+    
+        idx_pedazo_train = list(set(indices_reducidos) - set(idx_pedazo_val))
+
+        idx_train.extend(idx_pedazo_train)
+        idx_val.extend(idx_pedazo_val)
+        idx_test.extend(idx_pedazo_test)
+ 
+    # Particionamos con índices
+    datos_train = datos[idx_train]
+    datos_val = datos[idx_val]
+    datos_test = datos[idx_test]
+
+    # Orden a cada partición para que no haya diferencias negativas en la red
+    datos_train = datos_train[np.argsort(datos_train[:, 0])]
+    datos_val = datos_val[np.argsort(datos_val[:, 0])]
+    datos_test = datos_test[np.argsort(datos_test[:, 0])]
+
+    # Crear los arreglos de tipo object cada uno con su matriz
+    train = np.empty(1, dtype=object)
+    train[0] = datos_train
+
+    test = np.empty(1, dtype=object)
+    test[0] = datos_test
+    
+    val = np.empty(1, dtype=object)
+    val[0] = datos_val
+    
+    np.savez(f"{archivo.split('.')[0]}_convertida.npz", train=train, test=test, val=val)
+
+
+def visualizar_muestra(archivo, nombre_imagen):
     datos = np.load(archivo)
 
     x = datos[:, 0]
     y = datos[:, 1]
     t = datos[:, 2]
 
-    plt.figure()
-    plt.scatter(x, y, c=t, cmap='RdPu')
-    plt.colorbar(label="Tiempo")
+    fig = plt.figure()  # plt.figure() para dos dimensiones e histograma
+    
+    # plt.scatter(x, y, c=t, cmap='RdPu')
+    # plt.colorbar(label="Tiempo")
+
+    # plt.hist(t)
+
+    colors = t
+    ax = fig.add_subplot(111, projection='3d')
+
+    sc = ax.scatter3D(x, y, t, c=colors, cmap='RdPu')
+    plt.colorbar(sc, ax=ax, label='Tiempo')
+
+    # Labels
+    ax.set_xlabel('X')
+    ax.set_ylabel('Y')
+    ax.set_zlabel('Tiempo')
+    ax.set_title(nombre_imagen.split('.')[0])  # plt.title(nombre_imagen.split('.')[0])
+    
+    plt.savefig(nombre_imagen)
     plt.show()
 
 if __name__ == '__main__':
     """
+    # Para visualizar la muestra -------------------------------------
+    visualizar_muestra(muestra, "Muestra tridimensional color indica tiempo.png")
+
     # Para generar una muestra de puntos aleatorios sin relación -----
     # No funciona, no pasa a través de la red
     train = generar_datos_aleatorios(950)
     test = generar_datos_aleatorios(50)
     val = generar_datos_aleatorios(50)
-
     np.savez('prueba_formato.npz', train=train, test=test, val=val)
     
     # Para analizar la estructura de los archivos en esta carpeta ----
@@ -152,7 +287,10 @@ if __name__ == '__main__':
     
     # Para particionar en train-test-val ordenados -------------------
     conversion_ordenada(muestra)
+
+    # Para particionar en train-test-val ordenados -------------------
+    conversión_con_aleatoriedad_indices(muestra, 11)
     """
     muestra = "Muestra.npy"
-
-    visualizar_muestra(muestra)
+    # Para particionar tomando algunos de cada pedazo ----------------
+    conversion_con_aleatoriedad_pedazos(muestra, 11)
