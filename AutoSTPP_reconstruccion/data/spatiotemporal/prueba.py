@@ -101,4 +101,4 @@ val = generar_datos_aleatorios(50)
 np.savez('prueba_formato.npz', train=train, test=test, val=val)
 
 analizar_estructura('earthquakes_jp.npz')
-analizar_estructura('prueba_formato.npz')
+analizar_estructura('Muestra.npz')
