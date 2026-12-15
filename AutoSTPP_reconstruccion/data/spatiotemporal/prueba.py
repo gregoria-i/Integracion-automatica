@@ -4,11 +4,17 @@ prueba.py
 @date: Diciembre 2026
 @author: Andrea Gregorio
 
-Este script es para generar la estructura de los archivos NPZ y confirmar sus dimensiones
+Este script es para 
+- identificar la estructura de los archivos NPZ
+- generar archivo NPZ con la estructura
+- confirmar sus dimensiones
+- visualizar datos de archivo NPY
 """
 
 import numpy as np
 import random
+import matplotlib.pyplot as plt
+
 
 def generar_datos_aleatorios(n):
     # juntar n de los ndarray de segundo nivel
@@ -118,23 +124,35 @@ def conversion_ordenada(archivo):
 
     np.savez(f"{archivo.split('.')[0]}_convertida.npz", train=train, test=test, val=val)
 
+def visualizar_muestra(archivo):
+    datos = np.load(archivo)
+
+    x = datos[:, 0]
+    y = datos[:, 1]
+    t = datos[:, 2]
+
+    plt.figure()
+    plt.scatter(x, y, c=t, cmap='RdPu')
+    plt.colorbar(label="Tiempo")
+    plt.show()
 
 if __name__ == '__main__':
     """
-    # Para generar una muestra de puntos aleatorios sin relación
+    # Para generar una muestra de puntos aleatorios sin relación -----
     # No funciona, no pasa a través de la red
     train = generar_datos_aleatorios(950)
     test = generar_datos_aleatorios(50)
     val = generar_datos_aleatorios(50)
 
     np.savez('prueba_formato.npz', train=train, test=test, val=val)
-    """
-
-    """
-    # Para analizar la estructura de los archivos en esta carpeta
+    
+    # Para analizar la estructura de los archivos en esta carpeta ----
     analizar_estructura('earthquakes_jp.npz')
     analizar_estructura('Muestra.npz')
-    """
-
-    muestra = "Muestra.npy"
+    
+    # Para particionar en train-test-val ordenados -------------------
     conversion_ordenada(muestra)
+    """
+    muestra = "Muestra.npy"
+
+    visualizar_muestra(muestra)
