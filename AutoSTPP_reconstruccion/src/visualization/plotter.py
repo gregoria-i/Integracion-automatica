@@ -133,7 +133,9 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     ax.set_box_aspect([1, 1, 1])
     ax.title.set_position([.5, .95])
     text = ax.text(min(x_range), min(y_range), cmax, "t={:.2f}".format(t_range[0]), fontsize=10)
-    plot = [ax.plot_surface(grid_x, grid_y, lambs[0], rstride=1, cstride=1, cmap=cmap)]
+    plot = [ax.plot_surface(grid_x, grid_y, lambs[0], rstride=1, cstride=1, cmap=cmap, vmin=cmin, vmax=cmax)]
+
+    fig.colorbar(plot[0], ax=ax, pad=0.1, label='λ')
 
     if history is not None:
         his_s, his_t = history
@@ -148,7 +150,7 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     def update_plot(frame_number):
         t = t_range[frame_number]
         plot[0].remove()
-        plot[0] = ax.plot_surface(grid_x, grid_y, lambs[frame_number], rstride=1, cstride=1, cmap=cmap)
+        plot[0] = ax.plot_surface(grid_x, grid_y, lambs[frame_number], rstride=1, cstride=1, cmap=cmap, vmin=cmin, vmax=cmax)
         text.set_text('t={:.2f}'.format(t))
 
         if history is not None:
@@ -314,6 +316,7 @@ def plot_lambst_interactive(lambs: Union[List, np.array], x_range, y_range, t_ra
         ],
         sliders=sliders
     )
+ 
     if show:
         fig.show()
     return fig
