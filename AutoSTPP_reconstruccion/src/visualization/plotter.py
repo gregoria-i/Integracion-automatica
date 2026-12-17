@@ -202,8 +202,8 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
                          title='Spatio-temporal Conditional Intensity')
     ax.set_box_aspect(1)
     ax.title.set_position([.5, .95])
-    # text = ax.text(min(x_range), min(y_range), cmax, "t={:.2f}".format(t_range[0]), fontsize=10)
-    plot = [ax.plot(grid_x, grid_y, lambs[0])]  # , vmin=cmin, vmax=cmax)] Para ajustar la misma escala en cada imagen del gif
+    text = ax.text(min(x_range), min(y_range), "t={:.2f}".format(t_range[0]), fontsize=10)
+    plot = [ax.pcolormesh(grid_x, grid_y, lambs[0], cmap=cmap)]  # , vmin=cmin, vmax=cmax)] Para ajustar la misma escala en cada imagen del gif
 
     # fig.colorbar(plot[0], ax=ax, pad=0.1, label='λ')
 
@@ -220,8 +220,9 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     def update_plot(frame_number):
         t = t_range[frame_number]
         # plot[0].remove()
-        plot[0] = ax.plot(grid_x, grid_y, lambs[frame_number])  # , vmin=cmin, vmax=cmax) Para ajustar la misma escala en cada imagen del gif
-        # text.set_text('t={:.2f}'.format(t))
+        # plot[0] = ax.plot(grid_x, grid_y, lambs[frame_number])  # , vmin=cmin, vmax=cmax) Para ajustar la misma escala en cada imagen del gif
+        plot[0].set_array(lambs[frame_number].ravel())  # solo cambiamos el arreglo de intensidades
+        text.set_text('t={:.2f}'.format(t))
 
         if history is not None:
             mask = np.logical_and(his_t <= t, his_t >= t_range[0])
