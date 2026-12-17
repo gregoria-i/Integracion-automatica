@@ -97,9 +97,10 @@ def inverse_transform(x_range, y_range, t_range, scaler):
     return x_range, y_range, t_range
 
 
-def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cmax=None,
+def plot_lambst_static_3d(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cmax=None,
                        history=None, decay=0.3, base_size=300, cmap=rose_vivid_matplotlib, fn='result.mp4'):
     """
+    Función original de Zhou-Yu
     The result could be saved as file with command `ani.save('file_name.mp4', writer='ffmpeg', fps=fps)`
                                         or command `ani.save('file_name.gif', writer='imagemagick', fps=fps)`
 
@@ -133,9 +134,7 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     ax.set_box_aspect([1, 1, 1])
     ax.title.set_position([.5, .95])
     text = ax.text(min(x_range), min(y_range), cmax, "t={:.2f}".format(t_range[0]), fontsize=10)
-    plot = [ax.plot_surface(grid_x, grid_y, lambs[0], rstride=1, cstride=1, cmap=cmap, vmin=cmin, vmax=cmax)]
-
-    fig.colorbar(plot[0], ax=ax, pad=0.1, label='λ')
+    plot = [ax.plot_surface(grid_x, grid_y, lambs[0], rstride=1, cstride=1, cmap=cmap)]
 
     if history is not None:
         his_s, his_t = history
@@ -150,7 +149,7 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     def update_plot(frame_number):
         t = t_range[frame_number]
         plot[0].remove()
-        plot[0] = ax.plot_surface(grid_x, grid_y, lambs[frame_number], rstride=1, cstride=1, cmap=cmap, vmin=cmin, vmax=cmax)
+        plot[0] = ax.plot_surface(grid_x, grid_y, lambs[frame_number], rstride=1, cstride=1, cmap=cmap)
         text.set_text('t={:.2f}'.format(t))
 
         if history is not None:
@@ -168,6 +167,76 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     ani.save(fn, writer='ffmpeg', fps=fps)
     return ani
 
+def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cmax=None,
+                       history=None, decay=0.3, base_size=300, cmap=rose_vivid_matplotlib, fn='result.mp4'):
+    """
+    The result could be saved as file with command `ani.save('file_name.mp4', writer='ffmpeg', fps=fps)`
+                                        or command `ani.save('file_name.gif', writer='imagemagick', fps=fps)`
+
+    :param lambs: list, len(lambs) = len(t_range), element: [len(x_range), len(y_range)]
+    :param fps: # frame per sec
+    :param fn: file_name
+    """
+    if type(t_range) is torch.Tensor:
+        t_range = t_range.numpy()
+    
+    # Inverse transform the range to the actual scale
+    if scaler is not None:
+        x_range, y_range, t_range = inverse_transform(x_range, y_range, t_range, scaler)
+
+    if cmin is None:
+        cmin = 0
+    if cmax == "outlier":
+        cmax = np.max([np.max(lamb_st) for lamb_st in lambs])
+    if cmax is None:
+        cmax = np.max(lambs)
+    logger.debug(f'Inferred cmax: {cmax}')
+    cmid = cmin + (cmax - cmin) * 0.9
+
+    grid_x, grid_y = np.meshgrid(x_range, y_range)
+
+    frn = len(t_range)  # frame number of the animation
+
+    fig = plt.figure(figsize=(6, 6), dpi=150)
+    ax = fig.add_subplot(111, xlabel='x', ylabel='y',
+                         title='Spatio-temporal Conditional Intensity')
+    ax.set_box_aspect(1)
+    ax.title.set_position([.5, .95])
+    # text = ax.text(min(x_range), min(y_range), cmax, "t={:.2f}".format(t_range[0]), fontsize=10)
+    plot = [ax.plot(grid_x, grid_y, lambs[0])]  # , vmin=cmin, vmax=cmax)] Para ajustar la misma escala en cada imagen del gif
+
+    # fig.colorbar(plot[0], ax=ax, pad=0.1, label='λ')
+
+    if history is not None:
+        his_s, his_t = history
+        zs = np.ones_like(lambs[0]) * cmid  # add a platform for locations
+        plat = ax.plot(grid_x, grid_y, color='white', alpha=0.2)
+        points = ax.scatter([], [], color='black')  # add locations
+        plot.append(plat)
+        plot.append(points)
+
+    pbar = tqdm(total=frn + 2)
+
+    def update_plot(frame_number):
+        t = t_range[frame_number]
+        # plot[0].remove()
+        plot[0] = ax.plot(grid_x, grid_y, lambs[frame_number])  # , vmin=cmin, vmax=cmax) Para ajustar la misma escala en cada imagen del gif
+        # text.set_text('t={:.2f}'.format(t))
+
+        if history is not None:
+            mask = np.logical_and(his_t <= t, his_t >= t_range[0])
+            locs = his_s[mask]
+            times = his_t[mask]
+            sizes = np.exp((times - t) * decay) * base_size
+            zs = np.ones_like(sizes) * cmid
+            plot[2].remove()
+            plot[2] = ax.scatter(locs[:, 0], locs[:, 1], c='black', s=sizes, marker='x')
+
+        pbar.update()
+
+    ani = animation.FuncAnimation(fig, update_plot, frn, interval=1000 / fps)
+    ani.save(fn, writer='ffmpeg', fps=fps)
+    return ani
 
 def plot_lambst_interactive(lambs: Union[List, np.array], x_range, y_range, t_range, cmin=None, cmax=None,
                             scaler=None, heatmap=False, colorscale=rose_vivid, show=True, cauto=False,
