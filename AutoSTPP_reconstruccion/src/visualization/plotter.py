@@ -178,8 +178,7 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     :param fn: file_name
     """
     if type(t_range) is torch.Tensor:
-        t_range = t_range.numpy()
-    
+        t_range = t_range.numpy()    
     # Inverse transform the range to the actual scale
     if scaler is not None:
         x_range, y_range, t_range = inverse_transform(x_range, y_range, t_range, scaler)
@@ -209,7 +208,6 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
 
     if history is not None:
         his_s, his_t = history
-        zs = np.ones_like(lambs[0]) * cmid  # add a platform for locations
         plat = ax.plot(grid_x, grid_y, color='white', alpha=0.2)
         points = ax.scatter([], [], color='black')  # add locations
         plot.append(plat)
@@ -229,7 +227,6 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
             locs = his_s[mask]
             times = his_t[mask]
             sizes = np.exp((times - t) * decay) * base_size
-            zs = np.ones_like(sizes) * cmid
             plot[2].remove()
             plot[2] = ax.scatter(locs[:, 0], locs[:, 1], c='black', s=sizes, marker='x')
 
@@ -239,158 +236,158 @@ def plot_lambst_static(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=
     ani.save(fn, writer='ffmpeg', fps=fps)
     return ani
 
-def plot_lambst_interactive(lambs: Union[List, np.array], x_range, y_range, t_range, cmin=None, cmax=None,
-                            scaler=None, heatmap=False, colorscale=rose_vivid, show=True, cauto=False,
-                            master_title='Spatio-temporal Conditional Intensity', subplot_titles=None):
-    """
-    :param lambs:   3D Array-like sampled intensities of shape (t_range, x_range, y_range)
-                    or 4D Array-like of shape (N, ...) to compare plots side-by-side
-    :param x_range: 1D Array-like, specifying sampling x's locations
-    :param y_range: 1D Array-like, specifying sampling y's locations
-    :param t_range: 1D Array_like, specifying sampling t's locations
-    :param cmin: lower bound of lambs axis, 0 if unspecified
-    :param cmax: upper bound of lambs axis, max(lambs) if unspecified
-    :param scaler: scipy.MinMaxScaler, used for scaling the intensities
-    :param heatmap: whether draw the intensities as a heatmap instead of 3D surface plot
-    :param colorscale: Color scales used for surface
-    :param show: whether to show the figure
-    :param master_title: the one title above all
-    :param subplot_titles: 1D Array of N str, title of each side-by-side comparison plot
-    """
-    assert type(colorscale) == list and type(colorscale[0][1]) == str, "Unrecognized colorscale"
-
-    if scaler is not None:  # Inverse transform the range to the actual scale
-        x_range, y_range, t_range = inverse_transform(x_range, y_range, t_range, scaler)
-
-    n_subplot = 1
-    if type(lambs) == list:  # Convert lists to numpy array
-        lambs = np.array(lambs)
-
-    # Shape checks
-    if len(lambs.shape) == 4:
-        n_subplot = len(lambs)
-        lambs_shape = lambs.shape[1:]
-        lambs = lambs.transpose([1, 0, 2, 3])  # Put time before N
-        assert subplot_titles is None or len(subplot_titles) == n_subplot
-    else:
-        assert len(lambs.shape) == 3
-        lambs_shape = lambs.shape
-    assert lambs_shape == (len(t_range), len(x_range), len(y_range))
-
-    if cmin is None:
-        cmin = min(0, np.min(lambs))
-    if cmax is None:
-        cmax = np.max(lambs)
-    frames = []
-
-    for i, lamb_st in enumerate(lambs):
-        if n_subplot != 1:
-            data = []
-            for j, lamb_st_i in enumerate(lamb_st):
-                if heatmap:
-                    data.append(go.Heatmap(z=lamb_st_i, x=x_range, y=y_range, zmin=cmin, zmax=cmax,
-                                           colorscale=colorscale, cauto=cauto))
-                else:
-                    data.append(go.Surface(z=lamb_st_i, x=x_range, y=y_range, cmin=cmin, cmax=cmax,
-                                           colorscale=colorscale, cauto=cauto))
-            frames.append(go.Frame(data=data, name="{:.2f}".format(t_range[i])))
-        else:
-            if heatmap:
-                data = go.Heatmap(z=lamb_st, x=x_range, y=y_range, zmin=cmin, zmax=cmax, 
-                                  colorscale=colorscale, cauto=cauto)
-            else:
-                data = go.Surface(z=lamb_st, x=x_range, y=y_range, cmin=cmin, cmax=cmax, 
-                                  colorscale=colorscale, cauto=cauto)
-            frames.append(go.Frame(data=data, name="{:.2f}".format(t_range[i])))
-
-    if n_subplot != 1:
-        if heatmap:
-            specs = [[{"type": "xy"}] * n_subplot]
-        else:
-            specs = [[{"type": "scene"}] * n_subplot]
-        fig = make_subplots(rows=1, cols=n_subplot, horizontal_spacing=0.05,
-                            specs=specs, subplot_titles=subplot_titles)
-        fig.frames = frames
-    else:
-        fig = go.Figure(frames=frames)
-
-    # Add data to be displayed before animation starts
-    if n_subplot != 1:
-        for j, lamb_st_i in enumerate(lambs[0]):
-            if heatmap:
-                fig.add_trace(go.Heatmap(z=lamb_st_i, x=x_range, y=y_range, zmin=cmin, zmax=cmax,
-                                         colorscale=colorscale, cauto=cauto), row=1, col=j + 1)
-            else:
-                fig.add_trace(go.Surface(z=lamb_st_i, x=x_range, y=y_range, cmin=cmin, cmax=cmax,
-                                         colorscale=colorscale, cauto=cauto), row=1, col=j + 1)
-    else:
-        if heatmap:
-            fig.add_trace(go.Heatmap(z=lambs[0], x=x_range, y=y_range, zmin=cmin, zmax=cmax, 
-                                     colorscale=colorscale, cauto=cauto))
-        else:
-            fig.add_trace(go.Surface(z=lambs[0], x=x_range, y=y_range, cmin=cmin, cmax=cmax, 
-                                     colorscale=colorscale, cauto=cauto))
-
-    # Slider
-    sliders = [
-        {
-            "pad": {"b": 10, "t": 60},
-            "len": 0.9,
-            "x": 0.1,
-            "y": 0,
-            "steps": [
-                {
-                    "args": [[f.name], frame_args(0)],
-                    "label": f.name,
-                    "method": "animate",
-                }
-                for f in fig.frames
-            ],
-        }
-    ]
-
-    fig.update_scenes(  # Control zaxis for all subplots
-        aspectmode='cube',
-        zaxis_title='λ',
-        zaxis=dict(range=[cmin, cmax], autorange=False),
-        # camera=dict(
-        #     eye=dict(x=1, y=-1.73205, z=1.15470)
-        # )
-    )
-
-    # Layout
-    fig.update_layout(
-        title=master_title,
-        width=500 * n_subplot + 180,
-        height=700,
-        updatemenus=[
-            {
-                "buttons": [
-                    {
-                        "args": [None, frame_args(1)],
-                        "label": "&#9654;",  # play symbol
-                        "method": "animate",
-                    },
-                    {
-                        "args": [[None], frame_args(0)],
-                        "label": "&#9724;",  # pause symbol
-                        "method": "animate",
-                    },
-                ],
-                "direction": "left",
-                "pad": {"r": 10, "t": 70},
-                "type": "buttons",
-                "x": 0.1,
-                "y": 0,
-            }
-        ],
-        sliders=sliders
-    )
- 
-    if show:
-        fig.show()
-    return fig
-
+# def plot_lambst_interactive(lambs: Union[List, np.array], x_range, y_range, t_range, cmin=None, cmax=None,
+#                             scaler=None, heatmap=False, colorscale=rose_vivid, show=True, cauto=False,
+#                             master_title='Spatio-temporal Conditional Intensity', subplot_titles=None):
+#     """
+#     :param lambs:   3D Array-like sampled intensities of shape (t_range, x_range, y_range)
+#                     or 4D Array-like of shape (N, ...) to compare plots side-by-side
+#     :param x_range: 1D Array-like, specifying sampling x's locations
+#     :param y_range: 1D Array-like, specifying sampling y's locations
+#     :param t_range: 1D Array_like, specifying sampling t's locations
+#     :param cmin: lower bound of lambs axis, 0 if unspecified
+#     :param cmax: upper bound of lambs axis, max(lambs) if unspecified
+#     :param scaler: scipy.MinMaxScaler, used for scaling the intensities
+#     :param heatmap: whether draw the intensities as a heatmap instead of 3D surface plot
+#     :param colorscale: Color scales used for surface
+#     :param show: whether to show the figure
+#     :param master_title: the one title above all
+#     :param subplot_titles: 1D Array of N str, title of each side-by-side comparison plot
+#     """
+#     assert type(colorscale) == list and type(colorscale[0][1]) == str, "Unrecognized colorscale"
+# 
+#     if scaler is not None:  # Inverse transform the range to the actual scale
+#         x_range, y_range, t_range = inverse_transform(x_range, y_range, t_range, scaler)
+# 
+#     n_subplot = 1
+#     if type(lambs) == list:  # Convert lists to numpy array
+#         lambs = np.array(lambs)
+# 
+#     # Shape checks
+#     if len(lambs.shape) == 4:
+#         n_subplot = len(lambs)
+#         lambs_shape = lambs.shape[1:]
+#         lambs = lambs.transpose([1, 0, 2, 3])  # Put time before N
+#         assert subplot_titles is None or len(subplot_titles) == n_subplot
+#     else:
+#         assert len(lambs.shape) == 3
+#         lambs_shape = lambs.shape
+#     assert lambs_shape == (len(t_range), len(x_range), len(y_range))
+# 
+#     if cmin is None:
+#         cmin = min(0, np.min(lambs))
+#     if cmax is None:
+#         cmax = np.max(lambs)
+#     frames = []
+# 
+#     for i, lamb_st in enumerate(lambs):
+#         if n_subplot != 1:
+#             data = []
+#             for j, lamb_st_i in enumerate(lamb_st):
+#                 if heatmap:
+#                     data.append(go.Heatmap(z=lamb_st_i, x=x_range, y=y_range, zmin=cmin, zmax=cmax,
+#                                            colorscale=colorscale, cauto=cauto))
+#                 else:
+#                     data.append(go.Surface(z=lamb_st_i, x=x_range, y=y_range, cmin=cmin, cmax=cmax,
+#                                            colorscale=colorscale, cauto=cauto))
+#             frames.append(go.Frame(data=data, name="{:.2f}".format(t_range[i])))
+#         else:
+#             if heatmap:
+#                 data = go.Heatmap(z=lamb_st, x=x_range, y=y_range, zmin=cmin, zmax=cmax, 
+#                                   colorscale=colorscale, cauto=cauto)
+#             else:
+#                 data = go.Surface(z=lamb_st, x=x_range, y=y_range, cmin=cmin, cmax=cmax, 
+#                                   colorscale=colorscale, cauto=cauto)
+#             frames.append(go.Frame(data=data, name="{:.2f}".format(t_range[i])))
+# 
+#     if n_subplot != 1:
+#         if heatmap:
+#             specs = [[{"type": "xy"}] * n_subplot]
+#         else:
+#             specs = [[{"type": "scene"}] * n_subplot]
+#         fig = make_subplots(rows=1, cols=n_subplot, horizontal_spacing=0.05,
+#                             specs=specs, subplot_titles=subplot_titles)
+#         fig.frames = frames
+#     else:
+#         fig = go.Figure(frames=frames)
+# 
+#     # Add data to be displayed before animation starts
+#     if n_subplot != 1:
+#         for j, lamb_st_i in enumerate(lambs[0]):
+#             if heatmap:
+#                 fig.add_trace(go.Heatmap(z=lamb_st_i, x=x_range, y=y_range, zmin=cmin, zmax=cmax,
+#                                          colorscale=colorscale, cauto=cauto), row=1, col=j + 1)
+#             else:
+#                 fig.add_trace(go.Surface(z=lamb_st_i, x=x_range, y=y_range, cmin=cmin, cmax=cmax,
+#                                          colorscale=colorscale, cauto=cauto), row=1, col=j + 1)
+#     else:
+#         if heatmap:
+#             fig.add_trace(go.Heatmap(z=lambs[0], x=x_range, y=y_range, zmin=cmin, zmax=cmax, 
+#                                      colorscale=colorscale, cauto=cauto))
+#         else:
+#             fig.add_trace(go.Surface(z=lambs[0], x=x_range, y=y_range, cmin=cmin, cmax=cmax, 
+#                                      colorscale=colorscale, cauto=cauto))
+# 
+#     # Slider
+#     sliders = [
+#         {
+#             "pad": {"b": 10, "t": 60},
+#             "len": 0.9,
+#             "x": 0.1,
+#             "y": 0,
+#             "steps": [
+#                 {
+#                     "args": [[f.name], frame_args(0)],
+#                     "label": f.name,
+#                     "method": "animate",
+#                 }
+#                 for f in fig.frames
+#             ],
+#         }
+#     ]
+# 
+#     fig.update_scenes(  # Control zaxis for all subplots
+#         aspectmode='cube',
+#         zaxis_title='λ',
+#         zaxis=dict(range=[cmin, cmax], autorange=False),
+#         # camera=dict(
+#         #     eye=dict(x=1, y=-1.73205, z=1.15470)
+#         # )
+#     )
+# 
+#     # Layout
+#     fig.update_layout(
+#         title=master_title,
+#         width=500 * n_subplot + 180,
+#         height=700,
+#         updatemenus=[
+#             {
+#                 "buttons": [
+#                     {
+#                         "args": [None, frame_args(1)],
+#                         "label": "&#9654;",  # play symbol
+#                         "method": "animate",
+#                     },
+#                     {
+#                         "args": [[None], frame_args(0)],
+#                         "label": "&#9724;",  # pause symbol
+#                         "method": "animate",
+#                     },
+#                 ],
+#                 "direction": "left",
+#                 "pad": {"r": 10, "t": 70},
+#                 "type": "buttons",
+#                 "x": 0.1,
+#                 "y": 0,
+#             }
+#         ],
+#         sliders=sliders
+#     )
+#  
+#     if show:
+#         fig.show()
+#     return fig
+# 
 
 class TrajectoryPlotter:
     """
