@@ -7,7 +7,7 @@ from typing import Union, Optional, Callable, Any
 from torch.optim.optimizer import Optimizer
 from pytorch_lightning.core.optimizer import LightningOptimizer
 from typing import List
-from visualization.plotter import plot_lambst_interactive, plot_lambst_static
+from visualization.plotter import plot_lambst_static
 from data.synthetic import STHPDataset, STSCPDataset
 from abc import abstractmethod
 from utils import scale_ll
@@ -121,7 +121,7 @@ class BaseSTPointProcess(pl.LightningModule):
         round_time: bool = True,
         max_history: int = 20,
         vis_batch_size: int = 8192,
-        vis_type: List[str] = ['interactive']
+        vis_type: List[str] = ['interactive']  # esta ya tiene heatmap y graf3D
     ):
         """ABSTRACT Spatiotemporal Point Process Model
         
@@ -393,15 +393,16 @@ class BaseSTPointProcess(pl.LightningModule):
                 lambs_list = [lambs]
                 subplot_titles = [type(self).__name__]
             
-            if 'interactive' in self.hparams.vis_type:
-                fig = plot_lambst_interactive(lambs_list if len(lambs_list) > 1 else lambs_list[0],
-                                              x_range, y_range, t_range, show=False, cauto=True,
-                                              master_title=self.hparams.name,
-                                              subplot_titles=subplot_titles)
-                self.logger.experiment.track(Figure(fig), name=f'intensity-{idx}', step=0, context={'subset': 'test'},)
+            # if 'interactive' in self.hparams.vis_type:
+            #     fig = plot_lambst_interactive(lambs_list if len(lambs_list) > 1 else lambs_list[0],
+            #                                   x_range, y_range, t_range, show=False, cauto=True,
+            #                                   master_title=self.hparams.name,
+            #                                   subplot_titles=subplot_titles)
+            #     self.logger.experiment.track(Figure(fig), name=f'intensity-{idx}', step=0, context={'subset': 'test'},)
             
             if 'static' in self.hparams.vis_type:
                 for lambs, title in zip(lambs_list, subplot_titles):
+                    # print(t_range)  # está imprimiendo tiempos cada .04
                     fig = plot_lambst_static(lambs, x_range, y_range, t_range, history=(his_st[:, :-1], his_st[:, -1]),
                                              cmax=cmax, fps=12, fn=f'{title}.gif',)
                     self.logger.experiment.track(Image(f'{title}.gif'), name=f'static-{idx}-{title}', 
