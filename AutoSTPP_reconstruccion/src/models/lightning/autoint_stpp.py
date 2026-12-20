@@ -133,60 +133,85 @@ class AutoIntSTPointProcess(BaseSTPointProcess):
     
     def calc_lamb(self, st_x, st_x_cum, st_y, st_y_cum, scales, biases,
                   x_range, y_range, t_range, device):
-        s_grids = torch.stack(torch.meshgrid(x_range, y_range, indexing='ij'), dim=-1).view(-1, 2).to(device)
-        backgrounds = self.calc_background(s_grids)
-        if type(backgrounds) is torch.Tensor:
-            backgrounds = backgrounds.reshape(len(x_range), len(y_range)).cpu().detach().numpy()
-        
+        """\lambda(x,y,t)"""
+        # s_grids = torch.stack(torch.meshgrid(x_range, y_range, indexing='ij'), dim=-1).view(-1, 2).to(device)
+        X, Y = torch.meshgrid(x_range, y_range, indexing='ij')
+        s_grids = torch.stack((X, Y), dim=-1)
+        s_grids = lista_p_grid = s_grids.view(-1,2) # acomodar en listas de 2 elementos
+        s_grids = lista_p_grid.to(device)
+
+        backgrounds = self.calc_background(s_grids)  # (mu) no usa s-grids
+
+        if type(backgrounds) is torch.Tensor:  # no debería usarse porque por .item() debería ser un float
+            backgrounds = backgrounds.reshape(len(x_range), len(y_range)).cpu().detach().numpy()  # numpy array
+
         ## Convert to history
-        his_st_cum = torch.vstack((st_x_cum[0], st_y_cum.squeeze())).numpy()
+        his_st_cum = torch.vstack((st_x_cum[0], st_y_cum.squeeze())).numpy()  # aquí x y y no tienen solo el acumulado de una var. sino que cada uno tiene una lista de eventos
 
-        lambs = []
-        for t in tqdm(t_range):
-            i = sum(his_st_cum[:-1, -1] <= t.item()) - 1  # Index of corresponding history events
-            
-            his_st_cum_ = his_st_cum[:i + 1]   # History events (unscaled)
-            his_st_cum_ = torch.tensor(his_st_cum_).float().to(device)
-            
-            # st_x__ = st_x[:i + 1, 0].to(device)   # History events (scaled)
-            st_x_ = his_st_cum_.clone()
-            st_x_[1:, -1] = torch.diff(st_x_[:, -1])
-            
-            ## History events (scaled)
-            st_x_ = (st_x_ - torch.tensor(biases).to(device)) / torch.tensor(scales).to(device) 
-            
-            # Truncate the history events
-            if self.hparams.trunc:
-                his_st_cum_ = his_st_cum_[-self.hparams.max_history:]
-                st_x_ = st_x_[-self.hparams.max_history:]
-            
-            s_diff = s_grids.T.unsqueeze(-1) - st_x_[:, :-1].T.unsqueeze(-2)  # Spatial difference
-            s_diff = s_diff.permute([1, 2, 0])  # [len(s_grids), len(his_st_cum_), 2]
-            
-            # assert torch.allclose(s_diff[0], s_grids[0] - st_x_[:, :-1])
-            # assert torch.allclose(s_diff[1], s_grids[1] - st_x_[:, :-1])
-            
-            t_diff = t - his_st_cum_[:, -1]  # [len(his_st_cum_)]
-            t_diff = torch.stack([t_diff] * len(s_grids), 0).unsqueeze(-1)  # [len(s_grids), len(his_st_cum_), 1]
-            t_diff = t_diff / scales[-1]
-            
-            st_diff = torch.cat((s_diff, t_diff), -1)  # Spatiotemporal difference
-            st_diff = st_diff.view(-1, 3)
-            
-            # Load in batches
-            lamb = []
-            batch_size = self.hparams.vis_batch_size
-            for i in range(0, len(st_diff), batch_size):
-                lamb.append(self.calc_f(st_diff[i:i + batch_size]).cpu().detach().numpy())
-            lamb = np.concatenate(lamb, 0)
-            lamb = lamb.reshape(len(s_grids), -1)
-            lamb = lamb.sum(-1).reshape(len(x_range), len(y_range))
-            lamb += backgrounds
-            
-            lambs.append(lamb / np.prod(scales))
-            
-        return np.array(lambs)
+        lambs = []  # para guardar las intensidades
+        for t in tqdm(t_range):  # por cada tiempo en el rango de tiempo (que tendrá una barra)
+            tiempos_hist = his_st_cum[:-1, -1]  # selecciona todas las filas de la historia, menos la última, y solo toma la última columna (la de tiempos)
+            i = sum(tiempos_hist <= t.item()) - 1  # número de tiempos que son menores a t - 1 para hacerlo coincidir con índices python
 
+            if i == -1:  # Si no ha ocurrido ningún evento antes
+                lamb = np.ones((len(x_range), len(y_range)))  # matriz de tamaño (x_range)x(y_range)
+                lamb = lamb * backgrounds  # inicia con la intensidad de fondo
+                lamb = lamb / np.prod(scales)  # intensidad en el espacio original
+
+            else:
+                his_st_cum_ = his_st_cum[:i + 1]  # historial hasta el tiempo t por índice
+                his_st_cum_ = torch.tensor(his_st_cum_).float().to(device) 
+
+                # st_x__ = st_x[:i + 1, 0].to(device)   # History events (scaled)
+                st_x_ = his_st_cum_.clone()  # para no modificar hist_st_cum_
+
+                # Sustitución de tiempos de ocurrencia por tiempos interevento
+                tiempos = st_x_[:, -1]
+                delta_tiempos = torch.diff(tiempos)
+                st_x_[1:, -1] = delta_tiempos
+
+                biases_tensor = torch.tensor(biases).to(device)
+                scales_tensor = torch.tensor(scales).to(device)
+                st_x_ = (st_x_ - biases_tensor) / scales_tensor  # tensor de (historial - errores) escalado
+
+                if self.hparams.trunc:  # Solo considera un número definido de eventos que todavía afectan en la intensidad
+                    his_st_cum_ = his_st_cum_[-self.hparams.max_history:]
+                    st_x_ = st_x_[-self.hparams.max_history:]
+
+                # DIFERENCIAS ESPACIALES
+                # transponer las coordenadas del grid, agregar una dimensión con el unsqueeze
+                # transponer las coordenadas del historial, agregar una dimensión
+                s_diff = s_grids.T.unsqueeze(-1) - st_x_[:, :-1].T.unsqueeze(-2)  
+                s_diff = s_diff.permute([1, 2, 0])  # [len(s_grids), len(his_st_cum_), 2]
+
+                # DIFERENCIAS TEMPORALES
+                t_diff = t - his_st_cum_[:, -1]  
+                t_diff = torch.stack([t_diff] * len(s_grids), dim=0).unsqueeze(-1)  # [len(s_grids), len(his_st_cum_), 1]
+                t_diff = t_diff / scales[-1]  # se escala también
+
+                # DIFERENCIAS ESPACIO TEMPORALES
+                st_diff = torch.cat((s_diff, t_diff), -1) 
+                st_diff = st_diff.view(-1, 3)  # acomodar en listas de 3 elementos
+
+                lamb = []
+                batch_size = self.hparams.vis_batch_size
+
+                for b in range(0, len(st_diff), batch_size):
+                    # lamb.append(self.calc_f(st_diff[i:i + batch_size]).cpu().detach().numpy())
+                    st_batch = st_diff[b:b + batch_size]
+                    f_batch = self.calc_f(st_batch)
+                    f_batch = f_batch.cpu().detach().numpy()
+                    lamb.append(f_batch)
+
+                lamb = np.concatenate(lamb, 0)
+                lamb = lamb.reshape(len(s_grids), -1)
+                lamb = lamb.sum(-1).reshape(len(x_range), len(y_range))
+                lamb += backgrounds  # se le suma la intensidad de fondo hasta este punto
+
+            lambs.append(lamb)
+       
+        return np.array(lambs)  # regresa el arreglo con las intensidades
+    
     def calc_f(self, st_diff):
         return self.F.forward(st_diff)
 
