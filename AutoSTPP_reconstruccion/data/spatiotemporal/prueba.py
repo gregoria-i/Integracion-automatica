@@ -208,7 +208,7 @@ def conversion_con_aleatoriedad_pedazos(archivo, semilla):
         indices = pedazos[i]
         idx_pedazo_test = random.sample(indices, n_test)  # de dónde y cuántos
     
-        indices_reducidos = list(set(indices) - set(idx_test))
+        indices_reducidos = list(set(indices) - set(idx_pedazo_test))
         idx_pedazo_val = random.sample(indices_reducidos, n_val)
     
         idx_pedazo_train = list(set(indices_reducidos) - set(idx_pedazo_val))
@@ -259,7 +259,7 @@ def conversion_thinning(archivo, semilla, p=0.8):
     val = np.empty(1, dtype=object)
     val[0] = datos_val
 
-    np.savez(f"{archivo.split('.')[0]}_converida_thinning.npz", train=train, val=val)
+    np.savez(f"{archivo.split('.')[0]}_convertida_thinning.npz", train=train, val=val)
 
     print("Eventos totales:", len(datos))
     print("Train:", len(datos_train))

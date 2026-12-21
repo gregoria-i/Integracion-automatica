@@ -78,10 +78,6 @@ class SlidingWindowDataModule(pl.LightningDataModule):
                                                 min=self.sliding_train.min, 
                                                 max=self.sliding_train.max, 
                                                 device="cpu")
-        self.sliding_test = SlidingWindowWrapper(npz['test'], normalized=True, 
-                                                 min=self.sliding_train.min, 
-                                                 max=self.sliding_train.max, 
-                                                 device="cpu")
 
     def train_dataloader(self):
         return DataLoader(
@@ -103,15 +99,6 @@ class SlidingWindowDataModule(pl.LightningDataModule):
             pin_memory=True
         )
 
-    def test_dataloader(self):
-        return DataLoader(
-            self.sliding_test, 
-            batch_size=self.hparams.batch_size, 
-            num_workers=self.hparams.num_workers,
-            shuffle=False,
-            persistent_workers=True, 
-            pin_memory=True
-        )
 
     def predict_dataloader(self):
         return None

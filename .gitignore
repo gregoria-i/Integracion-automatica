@@ -20,3 +20,8 @@ ZhuangOgata-2002/Mapa base a nivel estatal y mapa general. Formato Raster
 .blackhole
 __pycache__/
 *.pyc
+
+# Notas
+Qué hice.txt
+Instrucciones_servidor.txt
+

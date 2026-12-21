@@ -204,16 +204,6 @@ class BaseSTPointProcess(pl.LightningModule):
         return nll
 
     def validation_step(self, batch, batch_idx):
-        st_x, st_y, _, _, _ = batch
-        nll, sll, tll = self(st_x, st_y)
-        nll_scaled, sll_scaled, tll_scaled = scale_ll(None, nll, sll, tll, self.scales)
-
-        self.log('val_nll', nll_scaled.item())
-        self.log('val_sll', sll_scaled.item())
-        self.log('val_tll', tll_scaled.item())
-        return nll
-
-    def test_step(self, batch, batch_idx):
         st_x, st_y, st_x_cum, st_y_cum, loc = batch
         nll, sll, tll = self(st_x, st_y)
         
@@ -221,9 +211,9 @@ class BaseSTPointProcess(pl.LightningModule):
             self.calc_norm(st_x, st_x_cum)
         nll_scaled, sll_scaled, tll_scaled = scale_ll(None, nll, sll, tll, self.scales)
             
-        self.log('test_nll', nll_scaled.item())
-        self.log('test_sll', sll_scaled.item())
-        self.log('test_tll', tll_scaled.item())
+        self.log('val_nll', nll_scaled.item())
+        self.log('val_sll', sll_scaled.item())
+        self.log('val_tll', tll_scaled.item())
         
         st_x_dict = {}
         st_y_dict = {}
@@ -251,13 +241,16 @@ class BaseSTPointProcess(pl.LightningModule):
         if self.early_stop:
             return -1
         
-    def on_test_batch_end(
+    def on_validation_batch_end(
         self, 
         outputs: Optional[Any], 
         batch: Any, 
         batch_idx: int, 
         dataloader_idx: int = 0
     ) -> None:
+        if self.trainer.state.fn != "validate":
+            return
+        
         indices = outputs['st_x'].keys()
         
         for idx in indices: 
@@ -272,9 +265,9 @@ class BaseSTPointProcess(pl.LightningModule):
             self.st_x_cum[idx].append(outputs['st_x_cum'][idx])
             self.st_y_cum[idx].append(outputs['st_y_cum'][idx])
         
-    def on_test_epoch_end(self):
-        # if len(self.hparams.vis_type) == 0:
-        #     return  # Skip visualization
+    def on_validation_epoch_end(self):
+        if self.trainer.state.fn != "validate" or not self.st_x:
+            return
         
         device = self.st_x[0][0].device
         indices = self.st_x.keys()
@@ -394,20 +387,13 @@ class BaseSTPointProcess(pl.LightningModule):
                 lambs_list = [lambs]
                 subplot_titles = [type(self).__name__]
             
-            # if 'interactive' in self.hparams.vis_type:
-            #     fig = plot_lambst_interactive(lambs_list if len(lambs_list) > 1 else lambs_list[0],
-            #                                   x_range, y_range, t_range, show=False, cauto=True,
-            #                                   master_title=self.hparams.name,
-            #                                   subplot_titles=subplot_titles)
-            #     self.logger.experiment.track(Figure(fig), name=f'intensity-{idx}', step=0, context={'subset': 'test'},)
-            
             if 'static' in self.hparams.vis_type:
                 for lambs, title in zip(lambs_list, subplot_titles):
                     # print(t_range)  # está imprimiendo tiempos cada .04
                     fig = plot_lambst_static(lambs, x_range, y_range, t_range, history=(his_st[:, :-1], his_st[:, -1]),
                                              cmax=cmax, fps=12, fn=f'{title}.gif',)
                     self.logger.experiment.track(Image(f'{title}.gif'), name=f'static-{idx}-{title}', 
-                                                 context={'subset': 'test'})
+                                                 context={'subset': 'val'})
 
         if synt is not None:
             hessian = np.mean(hessians)

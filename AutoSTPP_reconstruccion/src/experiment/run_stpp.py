@@ -31,8 +31,8 @@ if __name__ == '__main__':
             find_ckpt_path(cli.config.ckpt_hash, aim_path='.aim'),
             **cli.model.hparams
         )
-        cli.trainer.test(cli.model, cli.datamodule)
+        cli.trainer.validate(cli.model, cli.datamodule)
     else:
         cli.trainer.logger.log_hyperparams({'seed': cli.config['seed_everything']})
         cli.trainer.fit(cli.model, cli.datamodule)
-        cli.trainer.test(cli.model, cli.datamodule, ckpt_path='best')
+        cli.trainer.validate(cli.model, cli.datamodule, ckpt_path='best')
