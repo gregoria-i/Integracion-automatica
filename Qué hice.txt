@@ -1,0 +1,18 @@
+- Instalé ubuntu Linux e hice que la terminal WSL me aparezca en Visual Studio Code
+- Se creó el virtual envirorment para poder instalar todos los requerimientos en ese entorno
+- Ejecuto el comando para descargar los datos
+- Ya pude saber más de los datos: Son varios datasets, los que me parecieron relevantes son los de covid y terremotos.
+Se hace la partición (Train, Test, Val), (950, 50, 50) para sismos y (1450, 100, 100) para covid, cada elemento de los conjuntos es una secuencia de 143 y 242 eventos [t  x  y]
+- En el archivo Makefile generaron diversos comandos para orquestar toda la ejecución, pero aún así se puede trabajar sin utilizarlo
+
+- Para ejecutar el entrenamiento y testeo se ejecuta el comando make run_stpp config=____ y ahí es dónde se pone el nombre del archivo .yml que tiene la estructura del modelo de redes neuronales
+
+- El modelo incluye la semilla, para el trainer se define el número de épocas, el acelerador, que yo trabajé en cpu pero bien puede hacerse con gpu, para el modelo se define el número de prodnets, el tamaño de las capas ocultas que es 128 en todos los casos, el número de capas (2), la función de activación que es la tangente hiperbólica, fijan un learning rate de 0.004, tamaño de paso de 20, el nombre del conjunto de datos, y para los datos se establece un tamaño de batch, el número de workers que determina el comportamiento porque resulta en consumir más o menos ram de manera directa, de nuevo el nombre de los datos.
+
+- Cada uno de los tres apartados (trainer, modelo, data) están asociados a una clase y su ruta donde se puede ver, lo que hacen por lo general es 
+
+
+est_sll: Spatial Log-Likelihood (parte espacial)
+test_tll: Temporal Log-Likelihood (parte temporal)
+
+Usar la metodología de Zhou-Yu con los datos de la ec13 de Banales_2025_Estimating Inhomogeneous Spatiotemporal BIFUDG

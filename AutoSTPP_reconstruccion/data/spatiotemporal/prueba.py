@@ -239,6 +239,32 @@ def conversion_con_aleatoriedad_pedazos(archivo, semilla):
     
     np.savez(f"{archivo.split('.')[0]}_convertida_aleatpedazos.npz", train=train, test=test, val=val)
 
+def conversion_thinning(archivo, semilla, p=0.8):
+    datos = np.load(archivo)
+    datos = datos[:, [2, 0, 1]]  # para colocar primero el tiempo
+    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos
+    
+    # Para hacer partición con proba de ser train o val
+    rng = np.random.default_rng(semilla)
+    mascara = rng.random(len(datos)) < p
+
+    # Partición con la máscara
+    datos_train = datos[mascara]
+    datos_val = datos[~mascara]
+
+    # Crear arreglos de tipo object cada uno con su matriz
+    train = np.empty(1, dtype=object)
+    train[0] = datos_train
+
+    val = np.empty(1, dtype=object)
+    val[0] = datos_val
+
+    np.savez(f"{archivo.split('.')[0]}_converida_thinning.npz", train=train, val=val)
+
+    print("Eventos totales:", len(datos))
+    print("Train:", len(datos_train))
+    print("Validation:", len(datos_val))
+
 
 def visualizar_muestra(archivo, nombre_imagen):
     datos = np.load(archivo)
@@ -288,9 +314,13 @@ if __name__ == '__main__':
     # Para particionar en train-test-val ordenados -------------------
     conversion_ordenada(muestra)
 
-    # Para particionar en train-test-val ordenados -------------------
+    # Para particionar en train-test-val tomando índices aleatorios --
     conversión_con_aleatoriedad_indices(muestra, 11)
-    """
-    muestra = "Muestra.npy"
+
     # Para particionar tomando algunos de cada pedazo ----------------
     conversion_con_aleatoriedad_pedazos(muestra, 11)
+    """
+    muestra = "Muestra.npy"
+
+    # Para particionar con thinning
+    conversion_thinning(muestra, 11, p=0.8)
