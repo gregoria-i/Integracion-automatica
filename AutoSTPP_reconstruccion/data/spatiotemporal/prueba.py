@@ -237,7 +237,7 @@ def conversion_con_aleatoriedad_pedazos(archivo, semilla):
     val = np.empty(1, dtype=object)
     val[0] = datos_val
     
-    np.savez(f"{archivo.split('.')[0]}_convertida.npz", train=train, test=test, val=val)
+    np.savez(f"{archivo.split('.')[0]}_convertida_aleatpedazos.npz", train=train, test=test, val=val)
 
 
 def visualizar_muestra(archivo, nombre_imagen):

@@ -156,8 +156,7 @@ class AutoIntSTPointProcess(BaseSTPointProcess):
             if i == -1:  # Si no ha ocurrido ningún evento antes
                 lamb = np.ones((len(x_range), len(y_range)))  # matriz de tamaño (x_range)x(y_range)
                 lamb = lamb * backgrounds  # inicia con la intensidad de fondo
-                lamb = lamb / np.prod(scales)  # intensidad en el espacio original
-
+                
             else:
                 his_st_cum_ = his_st_cum[:i + 1]  # historial hasta el tiempo t por índice
                 his_st_cum_ = torch.tensor(his_st_cum_).float().to(device) 
@@ -207,7 +206,10 @@ class AutoIntSTPointProcess(BaseSTPointProcess):
                 lamb = lamb.reshape(len(s_grids), -1)
                 lamb = lamb.sum(-1).reshape(len(x_range), len(y_range))
                 lamb += backgrounds  # se le suma la intensidad de fondo hasta este punto
-
+            
+            lamb = lamb / np.prod(scales)  # intensidad en el espacio original
+            print(f"t = {t}")
+            print(lamb)
             lambs.append(lamb)
        
         return np.array(lambs)  # regresa el arreglo con las intensidades

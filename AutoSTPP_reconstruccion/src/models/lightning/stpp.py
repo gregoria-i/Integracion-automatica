@@ -313,7 +313,7 @@ class BaseSTPointProcess(pl.LightningModule):
             his_st = st_y_cum.squeeze(1).detach().clone().cpu().numpy()
             his_st[:, -1] += idx * T
             
-            t_start = his_st[0, -1]
+            t_start = 0.0 # his_st[0, -1]
             t_end = his_st[-1, -1]
             logger.info(f'Intensity time range : {t_start} ~ {t_end}')
             
@@ -327,6 +327,8 @@ class BaseSTPointProcess(pl.LightningModule):
             else:
                 t_num = t_nstep
             t_range = torch.linspace(t_start, t_end, t_num)
+            print(t_start, t_end, t_num)  # 7.0, 10.0, 76
+            print(t_range)  # está imprimiendo tiempos cada .04
             
             if self.hparams.vis_bounds is not None:
                 ## Normalize space
@@ -355,7 +357,6 @@ class BaseSTPointProcess(pl.LightningModule):
             ############## Calculate model intensity ##############
             lambs = self.calc_lamb(st_x, st_x_cum, st_y, st_y_cum, scales, biases,
                                    x_range, y_range, t_range, device)
-            
             ################### Compute Hessian ###################
             if synt is not None:
                 for p, q in zip(lambs, lambs_gt):

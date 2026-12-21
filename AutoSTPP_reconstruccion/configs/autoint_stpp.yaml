@@ -30,11 +30,11 @@ model:
         trunc: true
         vis_type: ['interactive', 'static']
         start_idx: [0, 2]
-        name: earthquakes_jp
+        name: Muestra_convertida_aleatpedazos
 data:
     class_path: data.lightning.sliding_window.SlidingWindowDataModule
     init_args:
         batch_size: 128
         num_workers: 8
-        name: earthquakes_jp
+        name: Muestra_convertida_aleatpedazos
         option: ready

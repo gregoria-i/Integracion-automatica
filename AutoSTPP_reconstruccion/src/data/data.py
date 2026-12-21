@@ -106,15 +106,17 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
         :param roll: whether to roll the time to the last dimension
         """
         self.seqs_cum = seqs
-        self.seqs = deepcopy(self.seqs_cum)
+        self.seqs = deepcopy(self.seqs_cum)  # Crea copia independiente y completa de los datos
         for i, seq in enumerate(self.seqs):
-            self.seqs[i][:, 0] = np.diff(seq[:, 0], axis=0, prepend=0)
+            self.seqs[i][:, 0] = np.diff(seq[:, 0], axis=0, prepend=0)  # los tiempos deben estar ordenados
+                                                                        # y luego esto calcula las diferencias
+                                                                        # entre tiempos consecutivos
 
-        if roll:
+        if roll:  # para cambiar el orden de las columnas (recorrerlo)
             self.seqs_cum = [np.roll(seq, -1, -1) for seq in self.seqs_cum]
             self.seqs = [np.roll(seq, -1, -1) for seq in self.seqs]
 
-        self.st_X = []
+        self.st_X = []  # Aquí es dondé se almacenarán las ventanas
         self.st_Y = []
         self.st_X_cum = []
         self.st_Y_cum = []
@@ -139,6 +141,7 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
 
                 self.indices.append((seq_i, i))  # Get the location in original sequence
 
+        # Reagrupa las ventanas en un array multidimensional
         self.st_X = torch.tensor(np.stack(self.st_X)).float().to(device)
         self.st_Y = torch.tensor(np.stack(self.st_Y)).float().to(device)
 
@@ -162,3 +165,4 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
             - un-normalized original sequence
         """
         return self.st_X[idx], self.st_Y[idx], self.st_X_cum[idx], self.st_Y_cum[idx], self.indices[idx]
+

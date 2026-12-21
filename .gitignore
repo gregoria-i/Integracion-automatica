@@ -7,3 +7,16 @@ ZhuangOgata-2002/U_xy2.csv
 ZhuangOgata/_pycache_
 ZhuangOgata/s41598-025-30205-z.pdf
 ZhuangOgata-2002/Mapa base a nivel estatal y mapa general. Formato Raster
+
+# Repositorios distintos al reconstruido
+/ZhuangOgata/
+/Bañales-2025/
+/AutoSTPP/
+ 
+# Configuración de VS Code
+.vscode/
+ 
+# Archivos y carpetas temporales
+.blackhole
+__pycache__/
+*.pyc

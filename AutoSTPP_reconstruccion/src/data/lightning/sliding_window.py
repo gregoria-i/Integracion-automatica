@@ -6,12 +6,13 @@ from data.data import SlidingWindowWrapper
 from download_data import download
 from loguru import logger
 
-
+# pl.LightningDataModule es la forma de manejar los
+# datasets y dataLoaders con PyTorch Lightning
 class SlidingWindowDataModule(pl.LightningDataModule):
     
     def __init__(
         self, 
-        name: str = 'sthp0', 
+        name: str = 'earthquakes_jp', 
         data_dir: str = "./data/spatiotemporal/",
         option: str = "ready", 
         batch_size: int = 128,
@@ -59,23 +60,28 @@ class SlidingWindowDataModule(pl.LightningDataModule):
             raise AssertionError
         
     def validate_data(self):
-        assert os.path.exists(os.path.join(self.hparams.data_dir, f'{self.hparams.name}.npz'))
-        
+        # revisa que el dataset ya esté descargado
+        assert (os.path.exists(os.path.join(self.hparams.data_dir, f'{self.hparams.name}.npz')) or
+        os.path.exists(os.path.join(self.hparams.data_dir, f'{self.hparams.name}.npy')))
     def download_data(self):
         # Hard-coded
         download('data/spatiotemporal/')
         download('data/raw/')
 
+    
     def setup(self, stage: str):
         """Assign train/val datasets for use in dataloaders""" 
         npz = np.load(os.path.join(self.hparams.data_dir, f'{self.hparams.name}.npz'), allow_pickle=True)
-    
-        # Load all dataset in any stage (for using the same normalization)
+
         self.sliding_train = SlidingWindowWrapper(npz['train'], normalized=True, device="cpu")
-        self.sliding_val = SlidingWindowWrapper(npz['val'], normalized=True, min=self.sliding_train.min, 
-                                                max=self.sliding_train.max, device="cpu")
-        self.sliding_test = SlidingWindowWrapper(npz['test'], normalized=True, min=self.sliding_train.min, 
-                                                 max=self.sliding_train.max, device="cpu")
+        self.sliding_val = SlidingWindowWrapper(npz['val'], normalized=True,
+                                                min=self.sliding_train.min, 
+                                                max=self.sliding_train.max, 
+                                                device="cpu")
+        self.sliding_test = SlidingWindowWrapper(npz['test'], normalized=True, 
+                                                 min=self.sliding_train.min, 
+                                                 max=self.sliding_train.max, 
+                                                 device="cpu")
 
     def train_dataloader(self):
         return DataLoader(

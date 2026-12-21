@@ -1,7 +1,7 @@
 seed_everything: 1553
 trainer:
     precision: 32
-    max_epochs: 1
+    max_epochs: 2
     # fast_dev_run: True
     accelerator: 'cpu'
     devices: 1
@@ -19,22 +19,22 @@ model:
     class_path: models.lightning.autoint_stpp.AutoIntSTPointProcess
     init_args:
         n_prodnet: 2
-        hidden_size: 8
-        num_layers: 2
+        hidden_size: 16
+        num_layers: 1
         activation: tanh
         learning_rate: 0.004
-        step_size: 20
+        step_size: 1
         gamma: 0.5
-        nsteps: [5,5,5]
+        nsteps: [101, 101, 101]
         round_time: true
         trunc: true
-        vis_type: ['interactive', 'static']
+        vis_type: ['static']
         start_idx: [0, 2]
-        name: prueba_formato
+        name: earthquakes_jp
 data:
     class_path: data.lightning.sliding_window.SlidingWindowDataModule
     init_args:
-        batch_size: 4
+        batch_size: 16
         num_workers: 1
-        name: prueba_formato
+        name: earthquakes_jp
         option: ready
