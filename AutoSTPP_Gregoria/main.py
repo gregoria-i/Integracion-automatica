@@ -1,3 +1,10 @@
+"""
+main.py
+Script to execute everything with a structure that retrieves the work of Zhou-Yu, Bañales and Chartier
+
+@author: Andrea Gregorio
+@date: December 2026
+"""
 
 from src.autostpp import AutoSTPP
 
@@ -18,4 +25,4 @@ if __name__=='__main__':
     obj.train_best()
 
     # sisualize
-    obj.plot()
+    obj.plot_gif()
