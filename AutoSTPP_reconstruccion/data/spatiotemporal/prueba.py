@@ -242,7 +242,7 @@ def conversion_con_aleatoriedad_pedazos(archivo, semilla):
 def conversion_thinning(archivo, semilla, p=0.8):
     datos = np.load(archivo)
     datos = datos[:, [2, 0, 1]]  # para colocar primero el tiempo
-    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos
+    datos = datos[np.argsort(datos[:, 0], kind="stable")]  # ordenamos por tiempo
     
     # Para hacer partición con proba de ser train o val
     rng = np.random.default_rng(semilla)

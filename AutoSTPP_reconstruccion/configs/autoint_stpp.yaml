@@ -3,8 +3,8 @@ trainer:
     precision: 32
     max_epochs: 50
     # fast_dev_run: True
-    accelerator: 'cuda'
-    devices: [0]
+    accelerator: 'cpu'
+    devices: 1
     logger:
         class_path: aim.pytorch_lightning.AimLogger
         init_args:
@@ -30,11 +30,11 @@ model:
         trunc: true
         vis_type: ['static']
         start_idx: [0, 2]
-        name: Muestra_convertida_aleatpedazos
+        name: Muestra_convertida_thinning
 data:
     class_path: data.lightning.sliding_window.SlidingWindowDataModule
     init_args:
         batch_size: 128
         num_workers: 8
-        name: Muestra_convertida_aleatpedazos
+        name: Muestra_convertida_thinning
         option: ready
