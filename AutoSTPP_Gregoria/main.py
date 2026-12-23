@@ -2,7 +2,7 @@
 from src.autostpp import AutoSTPP
 
 if __name__=='__main__':
-    # crear la red con la configuración inicial
+    # initial configuration
     config_file = "configs/autoint_stpp.yaml"
     obj = AutoSTPP(config_file)
 
@@ -13,9 +13,9 @@ if __name__=='__main__':
     # cross-validation with thinning
     obj.CV()
 
-    # Save best model features and train again
+    # save best model features and train again
     obj.save_best()
     obj.train_best()
 
-    # Visualize
+    # sisualize
     obj.plot()
