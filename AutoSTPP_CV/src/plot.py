@@ -99,6 +99,9 @@ def create_gif(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cm
     return ani
 
 def plot_ll(ll):
+    """
+    ll: Must be [[self.nll_t, self.nll_v], [self.sll_t, self.sll_v], [self.tll_t, self.tll_v]]
+    """
     titles = ["NLL", "SLL", "TLL"]
     fig, ax = plt.subplots(1,3, figsize=(15, 8))
     for i in range(3):
