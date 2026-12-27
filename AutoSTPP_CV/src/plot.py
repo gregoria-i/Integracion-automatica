@@ -1,7 +1,8 @@
 """
 plot.py
 
- from Zhou-Yu repository
+inverse_transform and create_gif from AutoInt repository
+plot_ll to visualize nll, sll, tll of the best model
 """
 
 from loguru import logger
