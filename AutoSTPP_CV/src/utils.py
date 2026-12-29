@@ -485,14 +485,14 @@ def scale_ll(dataloader, nll, sll, tll, scales=None):
     :param nll: the negative total log likelihood
     :param sll: the spatial log likelihood
     :param tll: the temporal log likelihood
-    :param scales: a list of (s0_scale, s1_scale, t_scale), if dataloader is not given
+    :param scales: a list of (t_scale, s0_scale, s1_scale), if dataloader is not given
     """
     if dataloader is not None:
         assert hasattr(dataloader.dataset, 'max') and hasattr(dataloader.dataset, 'min')
-        s0_scale, s1_scale, t_scale = dataloader.dataset.max - dataloader.dataset.min
+        t_scale, s0_scale, s1_scale = dataloader.dataset.max - dataloader.dataset.min
     else:
         assert scales is not None
-        s0_scale, s1_scale, t_scale = scales
+        t_scale, s0_scale, s1_scale = scales
     if type(t_scale) == torch.Tensor:
         t_scale = t_scale.item()
         s0_scale = s0_scale.item()

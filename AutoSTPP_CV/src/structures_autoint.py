@@ -11,7 +11,7 @@ from typeguard import typechecked
 from torch import nn, autograd
 from torch.nn import functional as F
 
-from utils import nested_stack, deprecated
+from src.utils import nested_stack, deprecated
 from loguru import logger
 
 patch_typeguard()

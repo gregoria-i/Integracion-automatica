@@ -43,9 +43,11 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
             temp = np.vstack(self.seqs)
             self.min = torch.tensor(np.min(temp, 0)).float().to(device)
             self.max = torch.tensor(np.max(temp, 0)).float().to(device)
+            self.min[0] = 0.0
         elif normalized:
             self.min = min
             self.max = max
+
 
         for seq_i, (seq, seq_cum) in enumerate(zip(self.seqs, self.seqs_cum)):
             for i in range(lookback, len(seq) + 1 - lookahead):
@@ -65,6 +67,8 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
         self.st_Y_cum = torch.tensor(np.stack(self.st_Y_cum)).float().to(device)
 
         if normalized:
+            if torch.any(self.max <= self.min):
+                raise ValueError("Invalid normalization scales.")
             def scale(st):
                 return (st - self.min) / (self.max - self.min)
 
