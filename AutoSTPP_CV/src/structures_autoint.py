@@ -282,27 +282,27 @@ class ProdNet(nn.Module):
         
     def dnforward(self, x, dims):
         prod = None
-        n_count = dims.count(0)
-        if n_count > 0:
-            prod = self.x_seq.dnforward(x[..., 0:1], [0] * n_count)
-        else:
-            prod = self.x_seq(x[..., 0:1])
         n_count = dims.count(1)
         if n_count > 0:
-            prod *= self.y_seq.dnforward(x[..., 1:2], [0] * n_count)
+            prod = self.x_seq.dnforward(x[..., 1:2], [0] * n_count)
         else:
-            prod *= self.y_seq(x[..., 1:2])
+            prod = self.x_seq(x[..., 1:2])
         n_count = dims.count(2)
         if n_count > 0:
-            prod *= self.t_seq.dnforward(x[..., 2:3], [0] * n_count)
+            prod *= self.y_seq.dnforward(x[..., 2:3], [0] * n_count)
         else:
-            prod *= self.t_seq(x[..., 2:3])
+            prod *= self.y_seq(x[..., 2:3])
+        n_count = dims.count(0)
+        if n_count > 0:
+            prod *= self.t_seq.dnforward(x[..., 0:1], [0] * n_count)
+        else:
+            prod *= self.t_seq(x[..., 0:1])
         return prod
             
     def forward(self, x):
-        return self.x_seq(x[..., 0:1]) * \
-            self.y_seq(x[..., 1:2]) * \
-            self.t_seq(x[..., 2:3])
+        return self.x_seq(x[..., 1:2]) * \
+            self.y_seq(x[..., 2:3]) * \
+            self.t_seq(x[..., 0:1])
         
     def project(self):
         self.x_seq.project()
@@ -1028,30 +1028,30 @@ class Cuboid(nn.Module):
         :param zb: (batch_size,), upper time bound for integration
         :return: (24, 3, batch_size), the integration endpoints
         """
-        return nested_stack([[xa, ya, zb],
-                             [xa, yb, zb],
-                             [xb, ya, zb],
-                             [xb, yb, zb],
-                             [xa, ya, za],
-                             [xa, yb, za],
-                             [xb, ya, za],
-                             [xb, yb, za],
-                             [xa, yb, za],
-                             [xa, yb, zb],
-                             [xb, yb, za],
-                             [xb, yb, zb],
-                             [xa, ya, za],
-                             [xa, ya, zb],
-                             [xb, ya, za],
-                             [xb, ya, zb],
-                             [xb, ya, za],
-                             [xb, ya, zb],
-                             [xb, yb, za],
-                             [xb, yb, zb],
-                             [xa, ya, za],
-                             [xa, ya, zb],
-                             [xa, yb, za],
-                             [xa, yb, zb]]).to(next(self.parameters()).device)
+        return nested_stack([[zb, xa, ya],
+                             [zb, xa, yb],
+                             [zb, xb, ya],
+                             [zb, xb, yb],
+                             [za, xa, ya],
+                             [za, xa, yb],
+                             [za, xb, ya],
+                             [za, xb, yb],
+                             [za, xa, yb],
+                             [zb, xa, yb],
+                             [za, xb, yb],
+                             [zb, xb, yb],
+                             [za, xa, ya],
+                             [zb, xa, ya],
+                             [za, xb, ya],
+                             [zb, xb, ya],
+                             [za, xb, ya],
+                             [zb, xb, ya],
+                             [za, xb, yb],
+                             [zb, xb, yb],
+                             [za, xa, ya],
+                             [zb, xa, ya],
+                             [za, xa, yb],
+                             [zb, xa, yb]]).to(next(self.parameters()).device)
 
     @typechecked
     def rectangle(self,
@@ -1076,17 +1076,17 @@ class Cuboid(nn.Module):
         ya = ya * torch.ones_like(z)
         yb = yb * torch.ones_like(z)
 
-        return nested_stack([[xa, ya, z],
-                             [xa, yb, z],
-                             [xb, ya, z],
-                             [xb, yb, z]]).to(next(self.parameters()).device)
+        return nested_stack([[z, xa, ya],
+                             [z, xa, yb],
+                             [z, xb, ya],
+                             [z, xb, yb]]).to(next(self.parameters()).device)
 
     @typechecked
     def forward(self, st: TensorType["batch", 3]) -> TensorType["batch", 1]:
         """
         A closed evaluation of the third derivative (λ_st)
 
-        :param st: (batch_size, 3), time is the last dimension
+        :param st: (batch_size, 3), time is the first dimension
         :return: (batch_size, 1), the third derivative
         """
         return self.M.dnforward(st, [0, 1, 2]) * torch.tensor(3.) - \
@@ -1132,9 +1132,9 @@ class Cuboid(nn.Module):
         """
         # [4, 3, N] -> [4, N, 3] -> [4*N, 3]
         inp = self.rectangle(xa, xb, ya, yb, t).permute(0, 2, 1).contiguous().view(-1, 3)
-        m = self.M.dnforward(inp, [2]) * 3
+        m = self.M.dnforward(inp, [0]) * 3
         m = m.view(4, -1, 1)
-        l = self.L.dnforward(inp, [2]) * 3
+        l = self.L.dnforward(inp, [0]) * 3
         l = l.view(4, -1, 1)
         return l[2] - l[0] + m[3] - m[2] + l[1] - l[3] + m[0] - m[1]
 
