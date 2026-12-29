@@ -29,7 +29,8 @@ def thinning(data, seed, p=0.8):
 
     return data_train, data_val
 
-def random_thinning_cv(data, configs, create_model, fit, n_splits=5, p=0.8, seed=0, log=print):
+def random_thinning_cv(data, configs, create_model, fit, n_splits=5, p=0.8, seed=121, log=print,
+                       epochs=50, batch_size=128, lookback=20, accelerator="cpu"):
     """Random-thinning cross-validation over model/training configurations.
     Each config is a dict with model kwargs, configs is a list of configs
     Independent to the nn-arquitecture 
@@ -43,11 +44,12 @@ def random_thinning_cv(data, configs, create_model, fit, n_splits=5, p=0.8, seed
         nll, sll, tll = [], [], []
         train_nll, train_sll, train_tll = [], [], []
 
-        for s in range(n_splits):  # Aquí es dónde hace el cross validation
-            data_train, data_val = thinning(len(data), p, seed=seed + s)
+        for s in range(n_splits): 
+            data_train, data_val = thinning(data, seed=seed + s, p=p)
             torch.manual_seed(seed + 1000 * i + s)
             model = create_model(**cfg)
-            h = fit(model, data_train, data_val, weight_decay=wd)
+            h = fit(model, data_train, data_val, weight_decay=wd,
+                    epochs=epochs, batch_size=batch_size, lookback=lookback, accelerator=accelerator)
             
             nll.append(h["val_nll"])
             sll.append(h["val_sll"])
