@@ -31,8 +31,7 @@ def thinning(data, seed, p=0.8):
 
 def random_thinning_cv(data, configs, create_model, fit, n_splits=5, p=0.8, seed=0, log=print):
     """Random-thinning cross-validation over model/training configurations.
-
-    Each config is a dict with model kwargs, configs is a list
+    Each config is a dict with model kwargs, configs is a list of configs
     Independent to the nn-arquitecture 
     """
     results = []

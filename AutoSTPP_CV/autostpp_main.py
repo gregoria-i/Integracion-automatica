@@ -9,34 +9,50 @@ Script with AutoSTPP class and the necessary imports for the whole process
 from src.prepare import load_data
 from src.cross_validation import random_thinning_cv
 from src.plot import create_gif, plot_ll
+from src.autoint_stpp import AutoIntSTPointProcess
+
+import yaml
 
 class AutoSTPP_CV:
     """
     Auto Spatio-Temporal Point Process with cross-validation
     """
-    def __init__(self, csv_file, config_file):
-        self.csv_file = csv_file
-        self.config_file = config_file
+    def __init__(self, csv_file, yaml_file):
+        # Load csv and YAML
+        self.data = load_data(csv_file)  # np.ndarray
+        with open(yaml_file) as f:
+            self.configs = yaml.safe_load(f)
 
-        self.data = load_data(self.csv)  # np.ndarray
+
+
+        # CROSS-VALIDATION 
+        self.results = random_thinning_cv(data=self.data, 
+                                     configs=self.configs,
+                                     create_model=AutoIntSTPointProcess,
+                                     fit=fit)
+
+        # BEST CONFIG
+        self.best = min(self.results, key=lambda r: r['best_val_nll'])
+
+        # PLOT METRICS OF TRAIN AND VAL
+        self.ll = [[self.best['mean_train_nll'], self.best['mean_val_nll']], 
+                   [self.best['mean_train_sll'], self.best['mean_val_sll']], 
+                   [self.best['mean_train_tll'], self.best['mean_val_tll']]]
         
-        #AutoIntSTPointProcess()
-
-        # luego debe entrenarse la red con los datos usando cross validation del tipo de AutoUQ (con thinnings distintos), 
-        # para luego elegir el mejor modelo, y calcular la intensidad con los parámetros del mejor modelo,
-        # y por último pasar esos valores para graficar el gif
-        pass
-
-        self.ll = [[self.nll_t, self.nll_v], [self.sll_t, self.sll_v], [self.tll_t, self.tll_v]]
         plot_ll(self.ll)
 
-        if 'static' in self.hparams.vis_type:
-            for lambs, title in zip(lambs_list, subplot_titles):
-                # print(t_range)  # está imprimiendo tiempos cada .04
-                fig = create_gif(lambs, x_range, y_range, t_range, history=(his_st[:, :-1], his_st[:, -1]),
-                                 cmax=cmax, fps=12, fn=f'{title}.gif',)
-                self.logger.experiment.track(Image(f'{title}.gif'), name=f'static-{idx}-{title}', 
-                                             context={'subset': 'val'})
+        # FINAL TRAINNING
+        self.model = train(self.data, self.best)  # with all data, or I should use thinning again and just pass train_data?
+        
+        # CALCULATE LAMBDA
+        self.lambs = self.model.calc_lamb(st_x, st_x_cum, st_y, st_y_cum,
+                                          scales, biases,
+                                          self.x_range, self.y_range, self.t_range, device)
+
+        # PLOT GIF
+        fig = create_gif(self.lambs, self.x_range, self.y_range, self.t_range, history=(his_st[:, 1:], his_st[:, 0]),
+                         cmax=cmax, fps=12, fn=f'AutoIntSTPP_CV.gif',)
+        
 
 if __name__=='__main__':
     csv = 'data/Muestra.csv'
