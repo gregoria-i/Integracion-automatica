@@ -15,20 +15,20 @@ from rose_colormap import rose_vivid
 
 def inverse_transform(x_range, y_range, t_range, scaler):
     """
-    x_range, y_range, t_range: 1D array of any length
+    t_range, x_range, y_range : 1D array of any length
     """
     # Inverse transform the data
     temp = np.zeros((len(x_range), 3))
-    temp[:, 0] = x_range
-    x_range = scaler.inverse_transform(temp)[:, 0]
+    temp[:, 1] = x_range
+    x_range = scaler.inverse_transform(temp)[:, 1]
 
     temp = np.zeros((len(y_range), 3))
-    temp[:, 1] = y_range
-    y_range = scaler.inverse_transform(temp)[:, 1]
+    temp[:, 2] = y_range
+    y_range = scaler.inverse_transform(temp)[:, 2]
 
     temp = np.zeros((len(t_range), 3))
-    temp[:, 2] = t_range
-    t_range = scaler.inverse_transform(temp)[:, 2]
+    temp[:, 0] = t_range
+    t_range = scaler.inverse_transform(temp)[:, 0]
 
     return x_range, y_range, t_range
 
@@ -43,7 +43,7 @@ def create_gif(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cm
     :param fn: file_name
     """
     if type(t_range) is torch.Tensor:
-        t_range = t_range.numpy()    
+        t_range = t_range.detach().cpu().numpy() 
     # Inverse transform the range to the actual scale
     if scaler is not None:
         x_range, y_range, t_range = inverse_transform(x_range, y_range, t_range, scaler)
@@ -56,7 +56,7 @@ def create_gif(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cm
         cmax = np.max(lambs)
     logger.debug(f'Inferred cmax: {cmax}')
 
-    grid_x, grid_y = np.meshgrid(x_range, y_range)
+    grid_x, grid_y = np.meshgrid(x_range, y_range, indexing='ij')
 
     frn = len(t_range)  # frame number of the animation
 
@@ -85,7 +85,7 @@ def create_gif(lambs, x_range, y_range, t_range, fps, scaler=None, cmin=None, cm
         text.set_text('t={:.2f}'.format(t))
 
         if history is not None:
-            mask = np.logical_and(his_t <= t, his_t >= t_range[0])
+            mask = np.logical_and(his_t < t, his_t >= t_range[0])
             locs = his_s[mask]
             times = his_t[mask]
             sizes = np.exp((times - t) * decay) * base_size
@@ -105,11 +105,11 @@ def plot_ll(ll):
     titles = ["NLL", "SLL", "TLL"]
     fig, ax = plt.subplots(1,3, figsize=(15, 8))
     for i in range(3):
-        ax[i].plot(ll[i][0], label="Train", color="#A8A8A8FF")
-        ax[i].plot(ll[i][1], label="Validation", color="#EA3680")
+        ax[i].plot(range(1, len(ll[i][0]) + 1), ll[i][0], label="Train", color="#A8A8A8FF")
+        ax[i].plot(range(1, len(ll[i][1]) + 1), ll[i][1], label="Validation", color="#EA3680")
         ax[i].set_title(titles[i])
         ax[i].set_xlabel("Epoch")
-        ax[i].set_ylabel("Error")
+        ax[i].set_ylabel(titles[i])
         ax[i].grid()
         ax[i].legend()
 
