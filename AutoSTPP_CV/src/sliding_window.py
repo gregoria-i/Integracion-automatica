@@ -16,13 +16,13 @@ class SlidingWindowWrapper(torch.utils.data.Dataset):
     """
 
     def __init__(self, seqs, lookback=20, lookahead=1, normalized=False, min=None, max=None, 
-                 device=torch.device("cuda:0")):
+                 device="cpu"):
         """
         Take a batch of sequences, applying sliding window to each of it to create a
         fixed length dataset.
         
-        st_X: torch.tensor, [N, lookback]
-        st_Y: torch.tensor, [N, lookahead]
+        st_X: torch.tensor, [N, lookback, 3]
+        st_Y: torch.tensor, [N, lookahead, 3]
 
         :param seqs: a list of sequences of np shape [N, 3], time is the first dimension
         """
